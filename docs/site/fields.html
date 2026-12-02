@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field types and constants · DBFLib</title>
+<meta name="description" content="The field types, the field definition format and the constants.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html">Overview</a>
+<a href="getting-started.html">Getting started</a>
+<a href="fields.html" class="cur">Field types and constants</a>
+<a href="example.html">Complete example</a>
+<a href="samples.html">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html">Files, navigation and fields</a>
+<a href="api-records.html">Records, memos, maintenance and export</a>
+<a href="errors.html">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+<h1>Field types and constants</h1><p class="lead">The field types, the field definition format and the constants.</p>
+<h2 id="field-types">Field Types<a class="anchor" href="#field-types">#</a></h2>
+<div class="tablewrap"><table><thead><tr><th>Type Code</th><th>Description</th><th>Notes</th></tr></thead><tbody><tr><td><code>C</code></td><td>Character (string)</td><td>Fixed width, space-padded on the right</td></tr><tr><td><code>N</code></td><td>Numeric</td><td>Stored as a formatted ASCII string</td></tr><tr><td><code>F</code></td><td>Float</td><td>Like N but allows scientific notation</td></tr><tr><td><code>D</code></td><td>Date</td><td>8-char string in <code>YYYYMMDD</code> format</td></tr><tr><td><code>L</code></td><td>Logical</td><td>Stored as <code>T</code> / <code>F</code></td></tr><tr><td><code>M</code></td><td>Memo</td><td>Variable-length text in <code>.fpt</code> file; transparent to caller</td></tr><tr><td><code>G</code></td><td>General (OLE)</td><td>Same layout as M; text content supported</td></tr><tr><td><code>I</code></td><td>Integer</td><td>4-byte little-endian binary</td></tr><tr><td><code>B</code></td><td>Binary</td><td>Zero-initialised on append</td></tr></tbody></table></div>
+<h3 id="field-definition-format">Field Definition Format<a class="anchor" href="#field-definition-format">#</a></h3>
+<p>When calling <code>create()</code>, each field is defined as a list with 3 or 4 elements:</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>[FieldName, TypeCode, Length, Decimals]   <span class="c"># 4-element (full)</span>
+[FieldName, TypeCode, Length]             <span class="c"># 3-element (decimals default to 0)</span></code></pre></div>
+<ul><li><strong>FieldName</strong> — up to 10 characters; automatically uppercased and truncated</li><li><strong>TypeCode</strong> — one of the type codes above; only the first character is used</li><li><strong>Length</strong> — storage width in bytes (ignored for <code>M</code>/<code>G</code>, always forced to 4)</li><li><strong>Decimals</strong> — number of decimal places for <code>N</code>/<code>F</code> fields</li></ul>
+<h2 id="constants-reference">Constants Reference<a class="anchor" href="#constants-reference">#</a></h2>
+<h3 id="version-flags">Version Flags<a class="anchor" href="#version-flags">#</a></h3>
+<p>The two flags the library writes when creating files:</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>C_DBF_VERSION_FOXPRO        <span class="c"># 0x30  Visual FoxPro — no memo fields</span>
+C_DBF_VERSION_FOXPRO_MEMO   <span class="c"># 0xF5  Visual FoxPro — has memo fields</span></code></pre></div>
+<p>Additional flags recognised when reading existing files:</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>C_DBF_VERSION_DBASE3        <span class="c"># 0x03</span>
+C_DBF_VERSION_DBASE3_MEMO   <span class="c"># 0x83</span>
+C_DBF_VERSION_DBASE4_MEMO   <span class="c"># 0x8B</span></code></pre></div>
+<h3 id="record-markers">Record Markers<a class="anchor" href="#record-markers">#</a></h3>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>C_DBF_RECORD_ACTIVE     <span class="c"># 0x20  space — record is active</span>
+C_DBF_RECORD_DELETED    <span class="c"># 0x2A  asterisk (*) — record is soft-deleted</span>
+C_DBF_EOF_MARKER        <span class="c"># 0x1A  end-of-file marker</span>
+C_DBF_HEADER_TERMINATOR <span class="c"># 0x0D  end of field descriptor list</span></code></pre></div>
+<h3 id="field-sub-list-indices">Field Sub-list Indices<a class="anchor" href="#field-sub-list-indices">#</a></h3>
+<p>When working with the list returned by <code>getStructure()</code>, use these named indices instead of bare numbers:</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>FLD_NAME    <span class="c"># 1 — field name string</span>
+FLD_TYPE    <span class="c"># 2 — single-character type code</span>
+FLD_LEN     <span class="c"># 3 — storage length in bytes</span>
+FLD_DEC     <span class="c"># 4 — decimal places</span>
+FLD_OFFSET  <span class="c"># 5 — byte offset within the record (internal use)</span></code></pre></div>
+<div class="pager"><a href="getting-started.html"><small>Previous</small>Getting started</a><a class="next" href="example.html"><small>Next</small>Complete example</a></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Records, memos, maintenance and export · DBFLib</title>
+<meta name="description" content="Appending and deleting records, searching, memo fields, pack, export, structure, code page and information.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html">Overview</a>
+<a href="getting-started.html">Getting started</a>
+<a href="fields.html">Field types and constants</a>
+<a href="example.html">Complete example</a>
+<a href="samples.html">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html">Files, navigation and fields</a>
+<a href="api-records.html" class="cur">Records, memos, maintenance and export</a>
+<a href="errors.html">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+<h1>Records, memos, maintenance and export</h1><p class="lead">Appending and deleting records, searching, memo fields, pack, export, structure, code page and information.</p>
+<h2 id="record-operations">Record Operations<a class="anchor" href="#record-operations">#</a></h2>
+<h3 id="append"><code>append()</code><a class="anchor" href="#append">#</a></h3>
+<p>Adds a new blank record at the end of the table and positions the current record pointer on it. All character fields are space-filled. Memo, binary, and integer fields are zero-filled. The record is marked as modified.</p>
+<p><strong>Raises</strong> if the file is read-only.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf.<span class="f">append</span>()
+oDbf.<span class="f">replace</span>(<span class="s">"ID"</span>,    <span class="n">42</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"NAME"</span>,  <span class="s">"Khalid Mansour"</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>, <span class="s">"New hire."</span>)   <span class="c"># memo written transparently</span></code></pre></div>
+<h3 id="deleterec"><code>deleteRec()</code><a class="anchor" href="#deleterec">#</a></h3>
+<p>Soft-deletes the current record. The record remains in the file until <code>pack()</code> is called.</p>
+<p><strong>Raises</strong> if the file is read-only.</p>
+<h3 id="recall"><code>recall()</code><a class="anchor" href="#recall">#</a></h3>
+<p>Clears the deletion flag on the current record, restoring it to active status.</p>
+<p><strong>Raises</strong> if the file is read-only.</p>
+<h3 id="blank"><code>blank()</code><a class="anchor" href="#blank">#</a></h3>
+<p>Resets all fields of the current record to their empty/default values. The deletion flag is preserved.</p>
+<p><strong>Raises</strong> if the file is read-only.</p>
+<h2 id="searching">Searching<a class="anchor" href="#searching">#</a></h2>
+<h3 id="locatepfieldname-pvalue-true-false"><code>locate(pFieldName, pValue)</code> → <code>true</code> / <code>false</code><a class="anchor" href="#locatepfieldname-pvalue-true-false">#</a></h3>
+<p>Performs a sequential search <strong>always starting from record 1</strong>, regardless of the current position. Matches by trimmed string equality (for string values) or numeric equality (for numeric values). Positions on the first match and returns <code>true</code>. Returns <code>false</code> and sets EOF if no match is found.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="k">if</span> oDbf.<span class="f">locate</span>(<span class="s">"CITY"</span>, <span class="s">"Riyadh"</span>)
+    ? <span class="s">"Found: "</span> + trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>))
+<span class="k">ok</span></code></pre></div>
+<h3 id="locatenextpfieldname-pvalue-true-false"><code>locateNext(pFieldName, pValue)</code> → <code>true</code> / <code>false</code><a class="anchor" href="#locatenextpfieldname-pvalue-true-false">#</a></h3>
+<p>Continues a search from the record <strong>after</strong> the current one.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>nCount = <span class="n">0</span>
+<span class="k">if</span> oDbf.<span class="f">locate</span>(<span class="s">"DEPT"</span>, <span class="s">"Engineering"</span>)
+    nCount++
+    <span class="k">while</span> oDbf.<span class="f">locateNext</span>(<span class="s">"DEPT"</span>, <span class="s">"Engineering"</span>)
+        nCount++
+    <span class="k">end</span>
+<span class="k">ok</span>
+? <span class="s">"Engineering staff: "</span> + nCount</code></pre></div>
+<h2 id="memo-fields">Memo Fields<a class="anchor" href="#memo-fields">#</a></h2>
+<p>Memo (<code>M</code>) and General (<code>G</code>) fields store variable-length text in a companion <code>.fpt</code> file. The library handles all FPT I/O transparently:</p>
+<ul><li><strong><code>fieldGet()</code></strong> reads the memo text from the FPT file and returns it as a string.</li><li><strong><code>fieldPut()</code></strong> / <strong><code>replace()</code></strong> write the string to the FPT file and update the block pointer in the DBF record.</li></ul>
+<p>No special handling is needed. Use memo fields exactly like any other field.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="c"># Write</span>
+oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>, <span class="s">"Performance review completed. Rating: Excellent."</span>)
+
+<span class="c"># Read</span>
+? oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)
+
+<span class="c"># In a loop — no different from any other field</span>
+oDbf.<span class="f">goTop</span>()
+<span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+    ? trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) + <span class="s">": "</span> + oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)
+    oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+<span class="k">end</span></code></pre></div>
+<h3 id="memoreadpfieldname-string"><code>memoRead(pFieldName)</code> → string<a class="anchor" href="#memoreadpfieldname-string">#</a></h3>
+<h3 id="memowritepfieldname-ptext"><code>memoWrite(pFieldName, pText)</code><a class="anchor" href="#memowritepfieldname-ptext">#</a></h3>
+<p>These explicit memo functions remain available as aliases. They produce identical results to <code>fieldGet()</code> and <code>replace()</code> respectively. Use them if you prefer to make FPT access explicit in your code.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="c"># These pairs are exactly equivalent:</span>
+oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>,  <span class="s">"Some text"</span>)       <span class="c"># — preferred</span>
+oDbf.<span class="f">memoWrite</span>(<span class="s">"NOTES"</span>, <span class="s">"Some text"</span>)      <span class="c"># — explicit alias</span>
+
+cText = oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)            <span class="c"># — preferred</span>
+cText = oDbf.<span class="f">memoRead</span>(<span class="s">"NOTES"</span>)            <span class="c"># — explicit alias</span></code></pre></div>
+<div class="callout note"><span class="t">Note</span><p><strong>Note:</strong> every write (via either API) appends a new block to the FPT file. Repeated updates to the same memo field accumulate orphaned blocks. Call <code>pack()</code> or <code>packFpt()</code> to reclaim that space.</p></div>
+<h2 id="maintenance">Maintenance<a class="anchor" href="#maintenance">#</a></h2>
+<h3 id="pack"><code>pack()</code><a class="anchor" href="#pack">#</a></h3>
+<p>Permanently removes all soft-deleted records from the <code>.dbf</code> file. When the table has memo fields, also calls <code>packFpt()</code> automatically to compact the <code>.fpt</code> file and remove all orphaned blocks.</p>
+<p>Both operations write to a temporary file first, then replace the original via rename — safe against data loss if interrupted.</p>
+<p>After <code>pack()</code>, the current record is positioned at record 1, or EOF/BOF if the table is now empty.</p>
+<p><strong>Raises</strong> if the file is read-only or a temporary file cannot be created.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="c"># Delete inactive employees and clean up both DBF and FPT</span>
+oDbf.<span class="f">goTop</span>()
+<span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+    <span class="k">if</span> ! oDbf.<span class="f">fieldGet</span>(<span class="s">"ACTIVE"</span>)
+        oDbf.<span class="f">deleteRec</span>()
+    <span class="k">ok</span>
+    oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+<span class="k">end</span>
+oDbf.<span class="f">pack</span>()
+? <span class="s">"Records after pack: "</span> + oDbf.<span class="f">recCount</span>()</code></pre></div>
+<h3 id="packfpt"><code>packFpt()</code><a class="anchor" href="#packfpt">#</a></h3>
+<p>Compacts the <code>.fpt</code> memo file independently of the DBF record list. Rewrites only the memo blocks referenced by records currently in the table, discarding all orphaned blocks. Updates the block pointers in every affected DBF record on disk.</p>
+<p>Use <code>packFpt()</code> standalone after a heavy memo-update workload where no records have been deleted (in those cases <code>pack()</code> calls <code>packFpt()</code> automatically).</p>
+<p><strong>Raises</strong> if the file is read-only or a temporary file cannot be created. Does nothing if no FPT file is open.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="c"># After many replace("NOTES", ...) calls with no record deletions</span>
+oDbf.<span class="f">packFpt</span>()</code></pre></div>
+<h2 id="export">Export<a class="anchor" href="#export">#</a></h2>
+<h3 id="tolist-list-of-lists"><code>toList()</code> → list of lists<a class="anchor" href="#tolist-list-of-lists">#</a></h3>
+<p>Returns all non-deleted records as a list of rows. Each row is a list of field values in field-definition order. Memo fields are included as their text content, just like any other field. The current record position is preserved.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>aData = oDbf.<span class="f">toList</span>()
+nRows = len(aData)
+<span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nRows
+    ? aData[i][<span class="n">2</span>]   <span class="c"># NAME (field 2)</span>
+    ? aData[i][<span class="n">7</span>]   <span class="c"># NOTES memo text (field 7)</span>
+<span class="k">next</span></code></pre></div>
+<h3 id="tomaplist-list-of-lists-of-pairs"><code>toMapList()</code> → list of lists of pairs<a class="anchor" href="#tomaplist-list-of-lists-of-pairs">#</a></h3>
+<p>Returns all non-deleted records as a list of rows, where each row is a list of <code>[FieldName, Value]</code> pairs. Memo field values are included as text. The current record position is preserved.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>aMap = oDbf.<span class="f">toMapList</span>()
+<span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> len(aMap)
+    aRow = aMap[i]
+    <span class="k">for</span> j = <span class="n">1</span> <span class="k">to</span> len(aRow)
+        ? aRow[j][<span class="n">1</span>] + <span class="s">" = "</span> + aRow[j][<span class="n">2</span>]
+    <span class="k">next</span>
+<span class="k">next</span></code></pre></div>
+<h2 id="structure">Structure<a class="anchor" href="#structure">#</a></h2>
+<h3 id="getstructure-list-of-field-definitions"><code>getStructure()</code> → list of field definitions<a class="anchor" href="#getstructure-list-of-field-definitions">#</a></h3>
+<p>Returns the field definitions in the same format accepted by <code>create()</code>. Each element is <code>[Name, Type, Length, Decimals]</code>.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>aStruct = oDbf.<span class="f">getStructure</span>()
+<span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> len(aStruct)
+    ? aStruct[i][FLD_NAME] + <span class="s">" "</span> + aStruct[i][FLD_TYPE] +
+      <span class="s">"("</span> + aStruct[i][FLD_LEN] + <span class="s">")"</span>
+<span class="k">next</span></code></pre></div>
+<h3 id="copystructurepnewpath-true"><code>copyStructure(pNewPath)</code> → <code>true</code><a class="anchor" href="#copystructurepnewpath-true">#</a></h3>
+<p>Creates a new empty <code>.dbf</code> file at <code>pNewPath</code> with the same field definitions as the current table.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf.<span class="f">copyStructure</span>(<span class="s">"employees_backup.dbf"</span>)</code></pre></div>
+<h2 id="code-page">Code Page<a class="anchor" href="#code-page">#</a></h2>
+<h3 id="setcodepagepcodepage"><code>setCodePage(pCodePage)</code><a class="anchor" href="#setcodepagepcodepage">#</a></h3>
+<p>Sets the language driver / code page byte in the DBF header. Use the <code>C_CODEPAGE_*</code> constants.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf.<span class="f">setCodePage</span>(C_CODEPAGE_WIN_1256)   <span class="c"># Windows Arabic</span></code></pre></div>
+<h3 id="getcodepage-number"><code>getCodePage()</code> → number<a class="anchor" href="#getcodepage-number">#</a></h3>
+<p>Returns the current code page constant value.</p>
+<h3 id="getcodepagename-string"><code>getCodePageName()</code> → string<a class="anchor" href="#getcodepagename-string">#</a></h3>
+<p>Returns a human-readable description of the current code page.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>? oDbf.<span class="f">getCodePageName</span>()   <span class="c"># e.g. "Windows Arabic (CP 1256)"</span></code></pre></div>
+<h2 id="information">Information<a class="anchor" href="#information">#</a></h2>
+<h3 id="info-string"><code>info()</code> → string<a class="anchor" href="#info-string">#</a></h3>
+<p>Returns a formatted multi-line string describing the file: path, version, record count, field count, header size, record size, code page, memo flag, read-only flag, and a field structure table.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>? oDbf.<span class="f">info</span>()</code></pre></div>
+<p>Example output:</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span></span><button class="copy" type="button">Copy</button></div><pre><code>DBF File Information
+====================
+File     : employees.dbf
+Version  : 0x30
+Records  : 10
+Fields   : 7
+Header   : 360 bytes
+RecSize  : 97 bytes
+CodePage : Windows ANSI (CP 1252)
+Has Memo : Yes
+Read Only: No
+
+Field Structure:
+-------------------------------------------------
+Name        Type  Len     Dec
+-------------------------------------------------
+ID          N     6       0
+NAME        C     30      0
+CITY        C     20      0
+SALARY      N     12      2
+HIREDATE    D     8       0
+ACTIVE      L     1       0
+NOTES       M     4       0</code></pre></div>
+<div class="pager"><a href="api-core.html"><small>Previous</small>Files, navigation and fields</a><a class="next" href="errors.html"><small>Next</small>Error handling and code pages</a></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samples · DBFLib</title>
+<meta name="description" content="The sample programs of the package.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html">Overview</a>
+<a href="getting-started.html">Getting started</a>
+<a href="fields.html">Field types and constants</a>
+<a href="example.html">Complete example</a>
+<a href="samples.html" class="cur">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html">Files, navigation and fields</a>
+<a href="api-records.html">Records, memos, maintenance and export</a>
+<a href="errors.html">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+<h1>Samples</h1><p class="lead">The sample programs of the package.</p>
+<p>See the folder <code>samples/UsingDBFLib</code>. Each sample name links to its source code in this documentation (below the table) and to the file on GitHub.</p>
+<div class="tablewrap"><table><thead><tr><th>Sample</th><th>Description</th><th>Code</th></tr></thead><tbody><tr><td><a href="#testdbflibring"><code>test_dbflib.ring</code></a></td><td>The test suite of the library</td><td><a href="https://github.com/ringpackages/dbflib/blob/main/samples/UsingDBFLib/test_dbflib.ring">GitHub</a></td></tr><tr><td><a href="#testcodepagesring"><code>test_codepages.ring</code></a></td><td>Create one DBF file for each code page constant</td><td><a href="https://github.com/ringpackages/dbflib/blob/main/samples/UsingDBFLib/test_codepages.ring">GitHub</a></td></tr><tr><td><a href="#testperformancering"><code>test_performance.ring</code></a></td><td>A performance test</td><td><a href="https://github.com/ringpackages/dbflib/blob/main/samples/UsingDBFLib/test_performance.ring">GitHub</a></td></tr></tbody></table></div>
+<h2 id="source-code">Source code<a class="anchor" href="#source-code">#</a></h2>
+<h3 id="testdbflibring">test_dbflib.ring<a class="anchor" href="#testdbflibring">#</a></h3>
+<details class="src"><summary>samples/UsingDBFLib/test_dbflib.ring</summary><div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>samples/UsingDBFLib/test_dbflib.ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="c">/*
+**  test_dbflib.ring
+**  Test Suite for Ring DBF Library
+*/</span>
+
+<span class="k">load</span> <span class="s">"dbflib.ring"</span>
+
+<span class="c"># ===============================================================</span>
+<span class="c"># Counters</span>
+<span class="c"># ===============================================================</span>
+
+nTestPass = <span class="n">0</span>
+nTestFail = <span class="n">0</span>
+
+<span class="k">func</span> <span class="f">main</span>
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 1: Create a New DBF File</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">"  Ring DBF Library - Test Suite"</span>
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 1: Create a new DBF file ---"</span>
+
+    oDbf = <span class="k">new</span> <span class="t">DBFFile</span>   <span class="c"># Rule 3: no () — no init() defined</span>
+
+    aStructure = [
+        [<span class="s">"ID"</span>,       <span class="s">"N"</span>,  <span class="n">6</span>, <span class="n">0</span>],
+        [<span class="s">"NAME"</span>,     <span class="s">"C"</span>, <span class="n">30</span>, <span class="n">0</span>],
+        [<span class="s">"CITY"</span>,     <span class="s">"C"</span>, <span class="n">20</span>, <span class="n">0</span>],
+        [<span class="s">"SALARY"</span>,   <span class="s">"N"</span>, <span class="n">12</span>, <span class="n">2</span>],
+        [<span class="s">"HIREDATE"</span>, <span class="s">"D"</span>,  <span class="n">8</span>, <span class="n">0</span>],
+        [<span class="s">"ACTIVE"</span>,   <span class="s">"L"</span>,  <span class="n">1</span>, <span class="n">0</span>],
+        [<span class="s">"NOTES"</span>,    <span class="s">"M"</span>, <span class="n">10</span>, <span class="n">0</span>]
+    ]
+
+    lOk = oDbf.<span class="f">create</span>(<span class="s">"test_employees.dbf"</span>, aStructure)
+    assert(lOk,                        <span class="s">"File created successfully"</span>)
+    assert(oDbf.<span class="f">fieldCount</span>() = <span class="n">7</span>,      <span class="s">"Field count = 7"</span>)
+    assert(oDbf.<span class="f">recCount</span>() = <span class="n">0</span>,        <span class="s">"New file has 0 records"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 2: Code Page Methods</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 2: Code Page Methods ---"</span>
+
+    assert(oDbf.<span class="f">getCodePage</span>() = C_CODEPAGE_WIN_1252,         <span class="s">"Default code page is WIN_1252"</span>)
+
+    oDbf.<span class="f">setCodePage</span>(C_CODEPAGE_WIN_1256)
+    assert(oDbf.<span class="f">getCodePage</span>() = C_CODEPAGE_WIN_1256,         <span class="s">"setCodePage(WIN_1256) works"</span>)
+    assert(oDbf.<span class="f">getCodePageName</span>() = <span class="s">"Windows Arabic (CP 1256)"</span>, <span class="s">"getCodePageName() for WIN_1256"</span>)
+
+    oDbf.<span class="f">setCodePage</span>(C_CODEPAGE_WIN_1252)
+    assert(oDbf.<span class="f">getCodePage</span>() = C_CODEPAGE_WIN_1252,         <span class="s">"setCodePage back to WIN_1252"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 3: File Info</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 3: File Structure Info ---"</span>
+
+    cInfo = oDbf.<span class="f">info</span>()
+    assert(len(cInfo) &gt; <span class="n">50</span>,              <span class="s">"info() returns non-trivial string"</span>)
+    assert(substr(cInfo, <span class="s">"Records"</span>) &gt; <span class="n">0</span>, <span class="s">"info() mentions Records"</span>)
+    assert(substr(cInfo, <span class="s">"SALARY"</span>)  &gt; <span class="n">0</span>, <span class="s">"info() lists SALARY field"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 4: Append Records</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 4: Append Records ---"</span>
+
+    aEmployees = [
+        [<span class="n">1</span>,  <span class="s">"Ahmed Al-Rashid"</span>,   <span class="s">"Riyadh"</span>, <span class="n">85000.50</span>, <span class="s">"20230115"</span>, <span class="k">true</span>,  <span class="s">"Senior developer"</span>],
+        [<span class="n">2</span>,  <span class="s">"Fatima Hassan"</span>,     <span class="s">"Jeddah"</span>, <span class="n">72000.00</span>, <span class="s">"20220610"</span>, <span class="k">true</span>,  <span class="s">"Team lead"</span>],
+        [<span class="n">3</span>,  <span class="s">"Mohammed Khalil"</span>,   <span class="s">"Dammam"</span>, <span class="n">65500.75</span>, <span class="s">"20240301"</span>, <span class="k">true</span>,  <span class="s">"Junior developer"</span>],
+        [<span class="n">4</span>,  <span class="s">"Sara Abdullah"</span>,     <span class="s">"Riyadh"</span>, <span class="n">91000.00</span>, <span class="s">"20210520"</span>, <span class="k">true</span>,  <span class="s">"Project manager"</span>],
+        [<span class="n">5</span>,  <span class="s">"Omar bin Said"</span>,     <span class="s">"Medina"</span>, <span class="n">58000.25</span>, <span class="s">"20230815"</span>, <span class="k">false</span>, <span class="s">"Contractor"</span>],
+        [<span class="n">6</span>,  <span class="s">"Noura Al-Qahtani"</span>, <span class="s">"Riyadh"</span>, <span class="n">77500.00</span>, <span class="s">"20220101"</span>, <span class="k">true</span>,  <span class="s">"Senior analyst"</span>],
+        [<span class="n">7</span>,  <span class="s">"Khalid Mansour"</span>,   <span class="s">"Jeddah"</span>, <span class="n">69000.00</span>, <span class="s">"20240715"</span>, <span class="k">true</span>,  <span class="s">"Developer"</span>],
+        [<span class="n">8</span>,  <span class="s">"Aisha bint Faisal"</span>,<span class="s">"Dammam"</span>, <span class="n">83000.50</span>, <span class="s">"20200901"</span>, <span class="k">true</span>,  <span class="s">"Tech lead"</span>],
+        [<span class="n">9</span>,  <span class="s">"Yousef Al-Amri"</span>,   <span class="s">"Riyadh"</span>, <span class="n">55000.00</span>, <span class="s">"20241001"</span>, <span class="k">false</span>, <span class="s">"Intern promoted"</span>],
+        [<span class="n">10</span>, <span class="s">"Layla Othman"</span>,      <span class="s">"Tabuk"</span>,  <span class="n">62000.75</span>, <span class="s">"20230401"</span>, <span class="k">true</span>,  <span class="s">"QA engineer"</span>]
+    ]
+
+    <span class="c"># Rule 6: cache len() before the loop</span>
+    nEmpCount = len(aEmployees)
+    <span class="k">for</span> x = <span class="n">1</span> <span class="k">to</span> nEmpCount
+        aEmp = aEmployees[x]
+        oDbf.<span class="f">append</span>()
+        oDbf.<span class="f">replace</span>(<span class="s">"ID"</span>,       aEmp[<span class="n">1</span>])
+        oDbf.<span class="f">replace</span>(<span class="s">"NAME"</span>,     aEmp[<span class="n">2</span>])
+        oDbf.<span class="f">replace</span>(<span class="s">"CITY"</span>,     aEmp[<span class="n">3</span>])
+        oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>,   aEmp[<span class="n">4</span>])
+        oDbf.<span class="f">replace</span>(<span class="s">"HIREDATE"</span>, aEmp[<span class="n">5</span>])
+        oDbf.<span class="f">replace</span>(<span class="s">"ACTIVE"</span>,   aEmp[<span class="n">6</span>])
+        oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>,    aEmp[<span class="n">7</span>])
+    <span class="k">next</span>
+
+    assert(oDbf.<span class="f">recCount</span>() = <span class="n">10</span>, <span class="s">"Record count = 10 after inserts"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 5: Navigate &amp; Read</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 5: Navigate and Read Records ---"</span>
+
+    oDbf.<span class="f">goTop</span>()
+    assert(oDbf.<span class="f">recNo</span>() = <span class="n">1</span>,                               <span class="s">"goTop() lands on record 1"</span>)
+    assert(oDbf.<span class="f">isBof</span>(),                                   <span class="s">"isBof() true at record 1"</span>)
+    assert(!oDbf.<span class="f">isEof</span>(),                                  <span class="s">"isEof() false at record 1"</span>)
+    assert(trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) = <span class="s">"Ahmed Al-Rashid"</span>,<span class="s">"Record 1 name correct"</span>)
+    assert(trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"CITY"</span>)) = <span class="s">"Riyadh"</span>,         <span class="s">"Record 1 city correct"</span>)
+    assert(oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>) = <span class="s">"Senior developer"</span>,    <span class="s">"Record 1 memo via fieldGet() correct"</span>)
+
+    oDbf.<span class="f">goBottom</span>()
+    assert(oDbf.<span class="f">recNo</span>() = <span class="n">10</span>,  <span class="s">"goBottom() lands on record 10"</span>)
+    assert(!oDbf.<span class="f">isBof</span>(),      <span class="s">"isBof() false at record 10"</span>)
+
+    oDbf.<span class="f">goTo</span>(<span class="n">5</span>)
+    assert(oDbf.<span class="f">recNo</span>() = <span class="n">5</span>,                               <span class="s">"goTo(5) lands on record 5"</span>)
+    assert(trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) = <span class="s">"Omar bin Said"</span>,  <span class="s">"Record 5 name correct"</span>)
+    assert(oDbf.<span class="f">fieldGet</span>(<span class="s">"ACTIVE"</span>) = <span class="k">false</span>,                <span class="s">"Record 5 ACTIVE = false"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 6: skip() and EOF/BOF</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 6: skip() and EOF/BOF ---"</span>
+
+    oDbf.<span class="f">goTop</span>()
+    oDbf.<span class="f">skip</span>(-<span class="n">1</span>)
+    assert(oDbf.<span class="f">isBof</span>(), <span class="s">"skip(-1) from top sets BOF"</span>)
+
+    oDbf.<span class="f">goBottom</span>()
+    oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+    assert(oDbf.<span class="f">isEof</span>(), <span class="s">"skip(1) from bottom sets EOF"</span>)
+
+    oDbf.<span class="f">goTo</span>(<span class="n">3</span>)
+    oDbf.<span class="f">skip</span>(<span class="n">2</span>)
+    assert(oDbf.<span class="f">recNo</span>() = <span class="n">5</span>, <span class="s">"skip(2) from record 3 lands on 5"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 7: Sequential Read</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 7: Sequential read (all records) ---"</span>
+
+    oDbf.<span class="f">goTop</span>()
+    nCount = <span class="n">0</span>
+    <span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+        nCount++
+        oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+    <span class="k">end</span>
+    assert(nCount = <span class="n">10</span>, <span class="s">"Sequential scan visits all 10 records"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 8: locate() always searches from record 1</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 8: locate() always searches from record 1 ---"</span>
+
+    oDbf.<span class="f">goBottom</span>()   <span class="c"># position at end first to prove locate() resets</span>
+    lFound = oDbf.<span class="f">locate</span>(<span class="s">"CITY"</span>, <span class="s">"Riyadh"</span>)
+    assert(lFound,                                                <span class="s">"locate() finds Riyadh from any position"</span>)
+    assert(oDbf.<span class="f">recNo</span>() = <span class="n">1</span>,                                     <span class="s">"locate() finds FIRST Riyadh (rec 1)"</span>)
+    assert(trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) = <span class="s">"Ahmed Al-Rashid"</span>,      <span class="s">"First Riyadh is Ahmed Al-Rashid"</span>)
+
+    lFound2 = oDbf.<span class="f">locateNext</span>(<span class="s">"CITY"</span>, <span class="s">"Riyadh"</span>)
+    assert(lFound2,             <span class="s">"locateNext() finds second Riyadh record"</span>)
+    assert(oDbf.<span class="f">recNo</span>() &gt; <span class="n">1</span>,   <span class="s">"locateNext() advanced past record 1"</span>)
+
+    <span class="c"># Count all Riyadh records (should be 4: rec 1, 4, 6, 9)</span>
+    nRiyadh = <span class="n">0</span>
+    <span class="k">if</span> oDbf.<span class="f">locate</span>(<span class="s">"CITY"</span>, <span class="s">"Riyadh"</span>)
+        nRiyadh++
+        <span class="k">while</span> oDbf.<span class="f">locateNext</span>(<span class="s">"CITY"</span>, <span class="s">"Riyadh"</span>)
+            nRiyadh++
+        <span class="k">end</span>
+    <span class="k">ok</span>
+    assert(nRiyadh = <span class="n">4</span>, <span class="s">"Exactly 4 Riyadh records"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 9: Update a Record</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 9: Update Record ---"</span>
+
+    oDbf.<span class="f">goTo</span>(<span class="n">3</span>)
+    oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>, <span class="n">70000.00</span>)
+    assert(trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"SALARY"</span>)) = <span class="s">"70000.00"</span>, <span class="s">"Record 3 salary updated to 70000.00"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 10: Delete &amp; Recall</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 10: Delete and Recall ---"</span>
+
+    oDbf.<span class="f">goTo</span>(<span class="n">5</span>)
+    assert(!oDbf.<span class="f">isDeleted</span>(), <span class="s">"Record 5 not deleted before deleteRec()"</span>)
+
+    oDbf.<span class="f">deleteRec</span>()
+    assert(oDbf.<span class="f">isDeleted</span>(),  <span class="s">"Record 5 deleted after deleteRec()"</span>)
+
+    oDbf.<span class="f">recall</span>()
+    assert(!oDbf.<span class="f">isDeleted</span>(), <span class="s">"Record 5 undeleted after recall()"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 11: Export to List</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 11: Export to List ---"</span>
+
+    aAll = oDbf.<span class="f">toList</span>()
+    assert(len(aAll) = <span class="n">10</span>,     <span class="s">"toList() exports all 10 non-deleted records"</span>)
+    assert(len(aAll[<span class="n">1</span>]) = <span class="n">7</span>,   <span class="s">"Each row has 7 fields"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 12: toMapList()</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 12: toMapList() ---"</span>
+
+    aMap = oDbf.<span class="f">toMapList</span>()
+    assert(len(aMap) = <span class="n">10</span>,         <span class="s">"toMapList() exports 10 records"</span>)
+    assert(len(aMap[<span class="n">1</span>]) = <span class="n">7</span>,       <span class="s">"Each map row has 7 pairs"</span>)
+    assert(aMap[<span class="n">1</span>][<span class="n">1</span>][<span class="n">1</span>] = <span class="s">"ID"</span>,   <span class="s">"First pair key is ID"</span>)    <span class="c"># Rule 4: [1][1] = first pair, first element</span>
+    assert(aMap[<span class="n">1</span>][<span class="n">2</span>][<span class="n">1</span>] = <span class="s">"NAME"</span>, <span class="s">"Second pair key is NAME"</span>) <span class="c"># Rule 4: [1][2][1]</span>
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 13: Memo fields readable via fieldGet()</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 13: Memo fields via fieldGet() ---"</span>
+
+    oDbf.<span class="f">goTop</span>()
+    nMemoCount = <span class="n">0</span>
+    <span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+        cNotes = oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)
+        <span class="k">if</span> len(cNotes) &gt; <span class="n">0</span>
+            nMemoCount++
+        <span class="k">ok</span>
+        oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+    <span class="k">end</span>
+    assert(nMemoCount = <span class="n">10</span>, <span class="s">"All 10 records have non-empty memos via fieldGet()"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 14: replace() and fieldGet() work transparently on memo fields</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 14: replace()/fieldGet() transparent on memo fields ---"</span>
+
+    oDbf.<span class="f">goTo</span>(<span class="n">1</span>)
+    oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>, <span class="s">"Updated via replace()"</span>)
+    assert(oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>) = <span class="s">"Updated via replace()"</span>,
+           <span class="s">"replace() writes memo and fieldGet() reads it back correctly"</span>)
+
+    <span class="c"># memoRead() and memoWrite() still work as explicit aliases</span>
+    oDbf.<span class="f">memoWrite</span>(<span class="s">"NOTES"</span>, <span class="s">"Senior developer"</span>)   <span class="c"># restore original value</span>
+    assert(oDbf.<span class="f">memoRead</span>(<span class="s">"NOTES"</span>) = <span class="s">"Senior developer"</span>,
+           <span class="s">"memoRead()/memoWrite() still work as explicit aliases"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 15: Numeric overflow raises</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 15: Numeric overflow detection ---"</span>
+
+    oDbf.<span class="f">goTo</span>(<span class="n">1</span>)
+    lRaised = <span class="k">false</span>
+    <span class="k">try</span>
+        <span class="c"># ID field is 6 chars wide; 9999999 is 7 chars</span>
+        oDbf.<span class="f">replace</span>(<span class="s">"ID"</span>, <span class="n">9999999</span>)
+    <span class="k">catch</span>
+        lRaised = <span class="k">true</span>
+    <span class="k">done</span>
+    assert(lRaised, <span class="s">"Overflow on N field correctly raises an error"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 16: Field Info Access</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 16: Field Information ---"</span>
+
+    assert(oDbf.<span class="f">fieldName</span>(<span class="n">1</span>) = <span class="s">"ID"</span>,    <span class="s">"Field 1 name is ID"</span>)
+    assert(oDbf.<span class="f">fieldType</span>(<span class="n">1</span>) = <span class="s">"N"</span>,     <span class="s">"Field 1 type is N"</span>)
+    assert(oDbf.<span class="f">fieldLen</span>(<span class="n">1</span>)  = <span class="n">6</span>,       <span class="s">"Field 1 length is 6"</span>)
+    assert(oDbf.<span class="f">fieldDec</span>(<span class="n">1</span>)  = <span class="n">0</span>,       <span class="s">"Field 1 decimals is 0"</span>)
+    assert(oDbf.<span class="f">fieldName</span>(<span class="n">2</span>) = <span class="s">"NAME"</span>,  <span class="s">"Field 2 name is NAME"</span>)
+    assert(oDbf.<span class="f">fieldType</span>(<span class="n">2</span>) = <span class="s">"C"</span>,     <span class="s">"Field 2 type is C"</span>)
+    assert(oDbf.<span class="f">fieldLen</span>(<span class="n">2</span>)  = <span class="n">30</span>,      <span class="s">"Field 2 length is 30"</span>)
+    assert(oDbf.<span class="f">fieldName</span>(<span class="n">7</span>) = <span class="s">"NOTES"</span>, <span class="s">"Field 7 name is NOTES"</span>)
+    assert(oDbf.<span class="f">fieldType</span>(<span class="n">7</span>) = <span class="s">"M"</span>,     <span class="s">"Field 7 type is M"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 17: Delete + Pack</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 17: Delete records and pack ---"</span>
+
+    oDbf.<span class="f">goTo</span>(<span class="n">2</span>)
+    oDbf.<span class="f">deleteRec</span>()
+    oDbf.<span class="f">goTo</span>(<span class="n">7</span>)
+    oDbf.<span class="f">deleteRec</span>()
+    oDbf.<span class="f">pack</span>()
+    assert(oDbf.<span class="f">recCount</span>() = <span class="n">8</span>, <span class="s">"After deleting 2 and packing, 8 records remain"</span>)
+
+    oDbf.<span class="f">goTop</span>()
+    assert(trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) = <span class="s">"Ahmed Al-Rashid"</span>,
+           <span class="s">"After pack record 1 is Ahmed Al-Rashid"</span>)
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Close main test file before Test 17b</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Closing files ---"</span>
+    oDbf.<span class="f">close</span>()
+    ? <span class="s">"  [OK] Files closed"</span>
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 17b: packFpt() standalone — FPT compaction without deleting records</span>
+    <span class="c">#</span>
+    <span class="c"># Uses its OWN separate file (test_packfpt.dbf / .fpt) so that</span>
+    <span class="c"># test_employees.dbf is never altered and Tests 18-21 can verify</span>
+    <span class="c"># the original data without any workarounds.</span>
+    <span class="c">#</span>
+    <span class="c"># Strategy:</span>
+    <span class="c">#   (a) Create a fresh 3-record DBF with a memo field.</span>
+    <span class="c">#   (b) Overwrite each memo twice to accumulate orphaned FPT blocks.</span>
+    <span class="c">#   (c) Call packFpt() directly (standalone, no record deletion).</span>
+    <span class="c">#   (d) Verify every memo still reads back correctly.</span>
+    <span class="c">#   (e) Verify nFptNextBlock is compact (much less than 3x records).</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 17b: packFpt() standalone compaction ---"</span>
+
+    oFpt = <span class="k">new</span> <span class="t">DBFFile</span>
+    oFpt.<span class="f">create</span>(<span class="s">"test_packfpt.dbf"</span>, [
+        [<span class="s">"ID"</span>,    <span class="s">"N"</span>,  <span class="n">4</span>, <span class="n">0</span>],
+        [<span class="s">"LABEL"</span>, <span class="s">"C"</span>, <span class="n">20</span>, <span class="n">0</span>],
+        [<span class="s">"NOTES"</span>, <span class="s">"M"</span>, <span class="n">10</span>, <span class="n">0</span>]
+    ])
+
+    <span class="c"># Insert 3 records with initial memo text using replace() transparently</span>
+    nFptRecs = <span class="n">3</span>
+    <span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nFptRecs
+        oFpt.<span class="f">append</span>()
+        oFpt.<span class="f">replace</span>(<span class="s">"ID"</span>,    i)
+        oFpt.<span class="f">replace</span>(<span class="s">"LABEL"</span>, <span class="s">"Record "</span> + i)
+        oFpt.<span class="f">replace</span>(<span class="s">"NOTES"</span>, <span class="s">"original memo "</span> + i)
+    <span class="k">next</span>
+
+    <span class="c"># Overwrite every memo twice — creates 2 orphaned blocks per record</span>
+    oFpt.<span class="f">goTop</span>()
+    <span class="k">while</span> ! oFpt.<span class="f">isEof</span>()
+        oFpt.<span class="f">replace</span>(<span class="s">"NOTES"</span>, <span class="s">"overwrite A rec "</span> + oFpt.<span class="f">recNo</span>())
+        oFpt.<span class="f">skip</span>(<span class="n">1</span>)
+    <span class="k">end</span>
+    oFpt.<span class="f">goTop</span>()
+    <span class="k">while</span> ! oFpt.<span class="f">isEof</span>()
+        oFpt.<span class="f">replace</span>(<span class="s">"NOTES"</span>, <span class="s">"final memo rec "</span> + oFpt.<span class="f">recNo</span>())
+        oFpt.<span class="f">skip</span>(<span class="n">1</span>)
+    <span class="k">end</span>
+
+    <span class="c"># Record the bloated next-block value before compaction</span>
+    nFptBefore = oFpt.nFptNextBlock
+
+    <span class="c"># Compact the FPT — no records deleted</span>
+    oFpt.<span class="f">packFpt</span>()
+
+    nFptAfter = oFpt.nFptNextBlock
+
+    <span class="c"># Verify every memo is intact</span>
+    oFpt.<span class="f">goTop</span>()
+    nBadMemo = <span class="n">0</span>
+    nRecIdx  = <span class="n">0</span>
+    <span class="k">while</span> ! oFpt.<span class="f">isEof</span>()
+        nRecIdx++
+        cExpected = <span class="s">"final memo rec "</span> + oFpt.<span class="f">recNo</span>()
+        cActual   = oFpt.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)
+        <span class="k">if</span> cActual != cExpected
+            nBadMemo++
+        <span class="k">ok</span>
+        oFpt.<span class="f">skip</span>(<span class="n">1</span>)
+    <span class="k">end</span>
+    assert(nBadMemo = <span class="n">0</span>,           <span class="s">"All "</span> + nRecIdx + <span class="s">" memos intact after packFpt()"</span>)
+    assert(nFptAfter &lt; nFptBefore, <span class="s">"FPT nNextBlock reduced by packFpt() ("</span> +
+                                    nFptBefore + <span class="s">" -&gt; "</span> + nFptAfter + <span class="s">")"</span>)
+
+    oFpt.<span class="f">close</span>()
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 18: Reopen &amp; Verify</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 18: Reopen and Verify Data ---"</span>
+
+    oDbf2 = <span class="k">new</span> <span class="t">DBFFile</span>
+    oDbf2.<span class="f">open</span>(<span class="s">"test_employees.dbf"</span>)
+    assert(oDbf2.<span class="f">recCount</span>() = <span class="n">8</span>,                               <span class="s">"Reopened file has 8 records"</span>)
+    assert(oDbf2.<span class="f">getCodePageName</span>() = <span class="s">"Windows ANSI (CP 1252)"</span>, <span class="s">"Code page preserved across close/open"</span>)
+
+    oDbf2.<span class="f">goTop</span>()
+    assert(trim(oDbf2.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) = <span class="s">"Ahmed Al-Rashid"</span>,   <span class="s">"First record name correct after reopen"</span>)
+    assert(oDbf2.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>) = <span class="s">"Senior developer"</span>,       <span class="s">"First record memo correct after reopen"</span>)
+
+    oDbf2.<span class="f">goBottom</span>()
+    assert(oDbf2.<span class="f">recNo</span>() = <span class="n">8</span>, <span class="s">"goBottom() lands on record 8 after pack"</span>)
+    oDbf2.<span class="f">close</span>()
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 19: Read-only open</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 19: Read-only field access ---"</span>
+
+    oDbf3 = <span class="k">new</span> <span class="t">DBFFile</span>
+    oDbf3.<span class="f">open</span>(<span class="s">"test_employees.dbf"</span>)
+    assert(oDbf3.<span class="f">recCount</span>() = <span class="n">8</span>, <span class="s">"Reopened file sees correct record count"</span>)
+    oDbf3.<span class="f">goTo</span>(<span class="n">1</span>)
+    assert(trim(oDbf3.<span class="f">fieldGet</span>(<span class="s">"CITY"</span>)) = <span class="s">"Riyadh"</span>, <span class="s">"City field readable after reopen"</span>)
+    oDbf3.<span class="f">close</span>()
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 20: copyStructure</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 20: copyStructure ---"</span>
+
+    oDbf4 = <span class="k">new</span> <span class="t">DBFFile</span>
+    oDbf4.<span class="f">open</span>(<span class="s">"test_employees.dbf"</span>)
+    lCopied = oDbf4.<span class="f">copyStructure</span>(<span class="s">"test_copy.dbf"</span>)
+    oDbf4.<span class="f">close</span>()
+
+    oDbf5 = <span class="k">new</span> <span class="t">DBFFile</span>
+    oDbf5.<span class="f">open</span>(<span class="s">"test_copy.dbf"</span>)
+    assert(oDbf5.<span class="f">fieldCount</span>() = <span class="n">7</span>,     <span class="s">"Copied structure has 7 fields"</span>)
+    assert(oDbf5.<span class="f">recCount</span>()   = <span class="n">0</span>,     <span class="s">"Copied structure has 0 records"</span>)
+    assert(oDbf5.<span class="f">fieldName</span>(<span class="n">1</span>) = <span class="s">"ID"</span>,  <span class="s">"Copied structure field 1 = ID"</span>)
+    assert(oDbf5.<span class="f">fieldType</span>(<span class="n">4</span>) = <span class="s">"N"</span>,   <span class="s">"Copied structure field 4 type = N"</span>)
+    oDbf5.<span class="f">close</span>()
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Test 21: Code page constant values</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Test 21: Code page constant spot-check ---"</span>
+
+    <span class="c"># Values verified against Microsoft VFP9 CPZERO.PRG</span>
+    assert(C_CODEPAGE_WIN_1252 = 0x03, <span class="s">"WIN_1252 = 0x03"</span>)   <span class="c"># Windows ANSI</span>
+    assert(C_CODEPAGE_WIN_1256 = 0x7E, <span class="s">"WIN_1256 = 0x7E"</span>)   <span class="c"># Windows Arabic</span>
+    assert(C_CODEPAGE_WIN_1257 = 0xCC, <span class="s">"WIN_1257 = 0xCC"</span>)   <span class="c"># Windows Baltic</span>
+    assert(C_CODEPAGE_WIN_1255 = 0x7D, <span class="s">"WIN_1255 = 0x7D"</span>)   <span class="c"># Windows Hebrew</span>
+    assert(C_CODEPAGE_WIN_1251 = 0xC9, <span class="s">"WIN_1251 = 0xC9"</span>)   <span class="c"># Windows Cyrillic</span>
+    assert(C_CODEPAGE_WIN_1250 = 0xC8, <span class="s">"WIN_1250 = 0xC8"</span>)   <span class="c"># Windows Central European</span>
+    assert(C_CODEPAGE_WIN_1253 = 0xCB, <span class="s">"WIN_1253 = 0xCB"</span>)   <span class="c"># Windows Greek</span>
+    assert(C_CODEPAGE_WIN_1254 = 0xCA, <span class="s">"WIN_1254 = 0xCA"</span>)   <span class="c"># Windows Turkish</span>
+    assert(C_CODEPAGE_WIN_874  = 0x7C, <span class="s">"WIN_874  = 0x7C"</span>)   <span class="c"># Windows/DOS Thai</span>
+    assert(C_CODEPAGE_DOS_437  = 0x01, <span class="s">"DOS_437  = 0x01"</span>)   <span class="c"># DOS USA</span>
+    assert(C_CODEPAGE_DOS_850  = 0x02, <span class="s">"DOS_850  = 0x02"</span>)   <span class="c"># DOS International</span>
+    assert(C_CODEPAGE_DOS_852  = 0x64, <span class="s">"DOS_852  = 0x64"</span>)   <span class="c"># DOS East European</span>
+    assert(C_CODEPAGE_DOS_866  = 0x65, <span class="s">"DOS_866  = 0x65"</span>)   <span class="c"># DOS Russian</span>
+    assert(C_CODEPAGE_DOS_865  = 0x66, <span class="s">"DOS_865  = 0x66"</span>)   <span class="c"># DOS Nordic</span>
+    assert(C_CODEPAGE_DOS_861  = 0x67, <span class="s">"DOS_861  = 0x67"</span>)   <span class="c"># DOS Iceland</span>
+    assert(C_CODEPAGE_DOS_857  = 0x6B, <span class="s">"DOS_857  = 0x6B"</span>)   <span class="c"># DOS Turkish</span>
+    assert(C_CODEPAGE_DOS_737  = 0x6A, <span class="s">"DOS_737  = 0x6A"</span>)   <span class="c"># DOS Greek</span>
+    assert(C_CODEPAGE_DOS_863  = 0x6C, <span class="s">"DOS_863  = 0x6C"</span>)   <span class="c"># DOS French Canadian</span>
+    assert(C_CODEPAGE_MAC_ROMAN = 0x04, <span class="s">"MAC_ROMAN = 0x04"</span>) <span class="c"># Macintosh Roman</span>
+    assert(C_CODEPAGE_NONE     = 0x00, <span class="s">"NONE     = 0x00"</span>)   <span class="c"># No codepage</span>
+
+    <span class="c"># ===============================================================</span>
+    <span class="c"># Summary  (still a top-level statement — correct)</span>
+    <span class="c"># ===============================================================</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">"  Test Results"</span>
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">"  Passed : "</span> + nTestPass
+    ? <span class="s">"  Failed : "</span> + nTestFail
+    ? <span class="s">"  Total  : "</span> + (nTestPass + nTestFail)
+    ? <span class="s">""</span>
+
+    <span class="k">if</span> nTestFail = <span class="n">0</span>
+        ? <span class="s">"  ALL TESTS PASSED"</span>
+    <span class="k">else</span>
+        ? <span class="s">"  ** "</span> + nTestFail + <span class="s">" TEST(S) FAILED **"</span>
+    <span class="k">ok</span>
+
+    ? <span class="s">"=============================================="</span>
+
+<span class="c"># ===============================================================</span>
+<span class="c"># Helper functions</span>
+<span class="c"># ===============================================================</span>
+
+<span class="k">func</span> <span class="f">assert</span> pCond, pMsg
+    <span class="k">if</span> pCond
+        nTestPass++
+        ? <span class="s">"  [PASS] "</span> + pMsg
+    <span class="k">else</span>
+        nTestFail++
+        ? <span class="s">"  [FAIL] "</span> + pMsg
+    <span class="k">ok</span></code></pre></div></details>
+<h3 id="testcodepagesring">test_codepages.ring<a class="anchor" href="#testcodepagesring">#</a></h3>
+<details class="src"><summary>samples/UsingDBFLib/test_codepages.ring</summary><div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>samples/UsingDBFLib/test_codepages.ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="c">/*
+**  test_codepages.ring
+**  ===========================================================
+**
+**  Creates one DBF file per codepage constant.
+**  Each file is named:  cp_&lt;hex&gt;_&lt;name&gt;.dbf
+**  e.g.  cp_03_WIN1252.dbf
+**
+**  Codepage byte values sourced from Microsoft VFP9 CPZERO.PRG.
+**
+**  Open every generated file in VFP9.  A file that opens
+**  silently (no dialog) means its byte[29] value is correct.
+**  ===========================================================
+*/</span>
+
+<span class="k">load</span> <span class="s">"dbflib.ring"</span>
+
+<span class="k">func</span> <span class="f">main</span>
+
+    aCodePages = [
+        <span class="c"># No codepage marker</span>
+        [ C_CODEPAGE_NONE,      <span class="s">"NONE"</span>      ],   <span class="c"># 0x00 — expected to show dialog (correct behaviour)</span>
+
+        <span class="c"># MS-DOS codepages</span>
+        [ C_CODEPAGE_DOS_437,   <span class="s">"DOS437"</span>    ],   <span class="c"># 0x01</span>
+        [ C_CODEPAGE_DOS_850,   <span class="s">"DOS850"</span>    ],   <span class="c"># 0x02</span>
+        [ C_CODEPAGE_DOS_852,   <span class="s">"DOS852"</span>    ],   <span class="c"># 0x64</span>
+        [ C_CODEPAGE_DOS_865,   <span class="s">"DOS865"</span>    ],   <span class="c"># 0x66</span>
+        [ C_CODEPAGE_DOS_866,   <span class="s">"DOS866"</span>    ],   <span class="c"># 0x65</span>
+        [ C_CODEPAGE_DOS_861,   <span class="s">"DOS861"</span>    ],   <span class="c"># 0x67</span>
+        [ C_CODEPAGE_DOS_857,   <span class="s">"DOS857"</span>    ],   <span class="c"># 0x6B</span>
+        [ C_CODEPAGE_DOS_737,   <span class="s">"DOS737"</span>    ],   <span class="c"># 0x6A</span>
+        [ C_CODEPAGE_DOS_863,   <span class="s">"DOS863"</span>    ],   <span class="c"># 0x6C</span>
+
+        <span class="c"># Macintosh codepages</span>
+        [ C_CODEPAGE_MAC_ROMAN, <span class="s">"MACROMAN"</span>  ],   <span class="c"># 0x04</span>
+
+        <span class="c"># Windows codepages</span>
+        [ C_CODEPAGE_WIN_1252,  <span class="s">"WIN1252"</span>   ],   <span class="c"># 0x03</span>
+        [ C_CODEPAGE_WIN_874,   <span class="s">"WIN874"</span>    ],   <span class="c"># 0x7C</span>
+        [ C_CODEPAGE_WIN_1250,  <span class="s">"WIN1250"</span>   ],   <span class="c"># 0xC8</span>
+        [ C_CODEPAGE_WIN_1251,  <span class="s">"WIN1251"</span>   ],   <span class="c"># 0xC9</span>
+        [ C_CODEPAGE_WIN_1253,  <span class="s">"WIN1253"</span>   ],   <span class="c"># 0xCB</span>
+        [ C_CODEPAGE_WIN_1254,  <span class="s">"WIN1254"</span>   ],   <span class="c"># 0xCA</span>
+        [ C_CODEPAGE_WIN_1255,  <span class="s">"WIN1255"</span>   ],   <span class="c"># 0x7D</span>
+        [ C_CODEPAGE_WIN_1256,  <span class="s">"WIN1256"</span>   ],   <span class="c"># 0x7E  confirmed</span>
+        [ C_CODEPAGE_WIN_1257,  <span class="s">"WIN1257"</span>   ]    <span class="c"># 0xCC  confirmed</span>
+    ]
+
+    ? <span class="s">"================================================"</span>
+    ? <span class="s">"  dbflib Codepage Verification"</span>
+    ? <span class="s">"================================================"</span>
+    ? <span class="s">""</span>
+
+    nTotal = len(aCodePages)
+    <span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nTotal
+
+        nCpValue = aCodePages[i][<span class="n">1</span>]
+        cCpName  = aCodePages[i][<span class="n">2</span>]
+
+        <span class="c"># Build filename:  cp_&lt;hex&gt;_&lt;name&gt;.dbf  (hex zero-padded to 2 digits)</span>
+        cHex      = right(<span class="s">"0"</span> + hex(nCpValue), <span class="n">2</span>)
+        cFileName = <span class="s">"cp_"</span> + cHex + <span class="s">"_"</span> + cCpName + <span class="s">".dbf"</span>
+
+        <span class="c"># Create the DBF</span>
+        oDbf = <span class="k">new</span> <span class="t">DBFFile</span>
+        oDbf.<span class="f">create</span>(cFileName, [
+            [<span class="s">"ID"</span>,    <span class="s">"N"</span>,  <span class="n">4</span>, <span class="n">0</span>],
+            [<span class="s">"LABEL"</span>, <span class="s">"C"</span>, <span class="n">30</span>, <span class="n">0</span>]
+        ])
+
+        <span class="c"># Write one record so VFP9 has something to display</span>
+        oDbf.<span class="f">append</span>()
+        oDbf.<span class="f">replace</span>(<span class="s">"ID"</span>,    i)
+        oDbf.<span class="f">replace</span>(<span class="s">"LABEL"</span>, cCpName + <span class="s">" codepage test"</span>)
+
+        <span class="c"># Stamp the codepage byte</span>
+        oDbf.<span class="f">setCodePage</span>(nCpValue)
+
+        oDbf.<span class="f">close</span>()
+
+        ? <span class="s">"  Created: "</span> + cFileName + <span class="s">"  (byte[29] = 0x"</span> + cHex + <span class="s">")"</span>
+
+    <span class="k">next</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"------------------------------------------------"</span>
+    ? <span class="s">"  "</span> + nTotal + <span class="s">" files created."</span>
+    ? <span class="s">""</span>
+    ? <span class="s">"  Instructions:"</span>
+    ? <span class="s">"  1. Open each file in VFP9."</span>
+    ? <span class="s">"  2. Files that open silently = byte value is correct."</span>
+    ? <span class="s">"  3. Files that show 'Select Code Page' dialog = wrong."</span>
+    ? <span class="s">"  Note: cp_00_NONE.dbf is expected to show the dialog"</span>
+    ? <span class="s">"        (0x00 = no codepage marked) — this is correct"</span>
+    ? <span class="s">"        behaviour for C_CODEPAGE_NONE."</span>
+    ? <span class="s">"------------------------------------------------"</span></code></pre></div></details>
+<h3 id="testperformancering">test_performance.ring<a class="anchor" href="#testperformancering">#</a></h3>
+<details class="src"><summary>samples/UsingDBFLib/test_performance.ring</summary><div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>samples/UsingDBFLib/test_performance.ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="c">/*
+**  test_performance.ring
+**  Performance Test for Ring DBF Library
+*/</span>
+
+<span class="k">load</span> <span class="s">"dbflib.ring"</span>
+
+<span class="k">func</span> <span class="f">main</span>
+
+    Decimals(<span class="n">3</span>)
+
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">"  DBF Library Performance Test"</span>
+    ? <span class="s">"  Testing with 10,000 records"</span>
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">""</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Data tables for random-ish generation</span>
+    <span class="c"># Rule 6: lengths cached once, used throughout</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+    aFirstNames = [<span class="s">"Ahmed"</span>,  <span class="s">"Mohammed"</span>, <span class="s">"Ali"</span>,    <span class="s">"Omar"</span>,   <span class="s">"Khalid"</span>,
+                   <span class="s">"Yousef"</span>, <span class="s">"Hassan"</span>,   <span class="s">"Ibrahim"</span>,<span class="s">"Saad"</span>,   <span class="s">"Faisal"</span>,
+                   <span class="s">"Fatima"</span>, <span class="s">"Aisha"</span>,    <span class="s">"Noura"</span>,  <span class="s">"Sara"</span>,   <span class="s">"Layla"</span>,
+                   <span class="s">"Maha"</span>,   <span class="s">"Huda"</span>,     <span class="s">"Reem"</span>,   <span class="s">"Dana"</span>,   <span class="s">"Lina"</span>]
+
+    aLastNames  = [<span class="s">"Al-Rashid"</span>,  <span class="s">"Al-Qahtani"</span>, <span class="s">"Al-Dosari"</span>,  <span class="s">"Al-Harbi"</span>,
+                   <span class="s">"Al-Mutairi"</span>, <span class="s">"Al-Otaibi"</span>,  <span class="s">"Al-Zahrani"</span>, <span class="s">"Al-Ghamdi"</span>,
+                   <span class="s">"Al-Shehri"</span>,  <span class="s">"Al-Malki"</span>,   <span class="s">"Hassan"</span>,     <span class="s">"Abdullah"</span>,
+                   <span class="s">"Mansour"</span>,    <span class="s">"Khalil"</span>,     <span class="s">"Othman"</span>]
+
+    aCities     = [<span class="s">"Riyadh"</span>, <span class="s">"Jeddah"</span>,  <span class="s">"Dammam"</span>,  <span class="s">"Mecca"</span>,   <span class="s">"Medina"</span>,
+                   <span class="s">"Khobar"</span>,  <span class="s">"Tabuk"</span>,   <span class="s">"Abha"</span>,    <span class="s">"Taif"</span>,    <span class="s">"Buraidah"</span>]
+
+    aDepartments = [<span class="s">"IT"</span>,         <span class="s">"HR"</span>,      <span class="s">"Finance"</span>, <span class="s">"Sales"</span>,  <span class="s">"Marketing"</span>,
+                    <span class="s">"Operations"</span>, <span class="s">"Legal"</span>,   <span class="s">"R&amp;D"</span>,     <span class="s">"Support"</span>,<span class="s">"Admin"</span>]
+
+    aPositions  = [<span class="s">"Manager"</span>,     <span class="s">"Senior Developer"</span>, <span class="s">"Developer"</span>, <span class="s">"Analyst"</span>,
+                   <span class="s">"Specialist"</span>,  <span class="s">"Coordinator"</span>,      <span class="s">"Director"</span>,  <span class="s">"Engineer"</span>,
+                   <span class="s">"Consultant"</span>,  <span class="s">"Associate"</span>]
+
+    <span class="c"># Rule 6: cache all list lengths before any loop</span>
+    nFirstCount = len(aFirstNames)
+    nLastCount  = len(aLastNames)
+    nCityCount  = len(aCities)
+    nDeptCount  = len(aDepartments)
+    nPosCount   = len(aPositions)
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 1: Create DBF Structure</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">"--- Step 1: Creating DBF file structure ---"</span>
+
+    nStart = clock()
+
+    oDbf = <span class="k">new</span> <span class="t">DBFFile</span>   <span class="c"># Rule 3: no ()</span>
+
+    <span class="c"># SALARY widened to 14,2 so the 5% raise in step 7 never triggers overflow</span>
+    aStructure = [
+        [<span class="s">"ID"</span>,         <span class="s">"N"</span>,  <span class="n">8</span>, <span class="n">0</span>],
+        [<span class="s">"FIRSTNAME"</span>,  <span class="s">"C"</span>, <span class="n">20</span>, <span class="n">0</span>],
+        [<span class="s">"LASTNAME"</span>,   <span class="s">"C"</span>, <span class="n">25</span>, <span class="n">0</span>],
+        [<span class="s">"CITY"</span>,       <span class="s">"C"</span>, <span class="n">15</span>, <span class="n">0</span>],
+        [<span class="s">"DEPARTMENT"</span>, <span class="s">"C"</span>, <span class="n">15</span>, <span class="n">0</span>],
+        [<span class="s">"POSITION"</span>,   <span class="s">"C"</span>, <span class="n">20</span>, <span class="n">0</span>],
+        [<span class="s">"SALARY"</span>,     <span class="s">"N"</span>, <span class="n">14</span>, <span class="n">2</span>],
+        [<span class="s">"HIREDATE"</span>,   <span class="s">"D"</span>,  <span class="n">8</span>, <span class="n">0</span>],
+        [<span class="s">"ACTIVE"</span>,     <span class="s">"L"</span>,  <span class="n">1</span>, <span class="n">0</span>],
+        [<span class="s">"NOTES"</span>,      <span class="s">"M"</span>, <span class="n">10</span>, <span class="n">0</span>]
+    ]
+
+    oDbf.<span class="f">create</span>(<span class="s">"performance_test.dbf"</span>, aStructure)
+
+    nEnd = clock()
+    ? <span class="s">"  Created in "</span> + ((nEnd - nStart) / clockspersecond()) + <span class="s">" seconds"</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 2: Insert 10,000 Records</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 2: Inserting 10,000 records ---"</span>
+
+    nStart   = clock()
+    nRecords = <span class="n">10000</span>
+
+    <span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nRecords
+
+        <span class="c"># Pseudo-random selection using modulo (Rule 6: lengths cached above)</span>
+        nFirstIdx = (i % nFirstCount) + <span class="n">1</span>
+        nLastIdx  = (i % nLastCount)  + <span class="n">1</span>
+        nCityIdx  = (i % nCityCount)  + <span class="n">1</span>
+        nDeptIdx  = (i % nDeptCount)  + <span class="n">1</span>
+        nPosIdx   = (i % nPosCount)   + <span class="n">1</span>
+
+        cFirstName = aFirstNames[nFirstIdx]
+        cLastName  = aLastNames[nLastIdx]
+        cCity      = aCities[nCityIdx]
+        cDept      = aDepartments[nDeptIdx]
+        cPos       = aPositions[nPosIdx]
+
+        nSalary = <span class="n">30000</span> + (i % <span class="n">70000</span>) + ((i % <span class="n">100</span>) / <span class="n">100</span>)
+
+        nYear  = <span class="n">2015</span> + (i % <span class="n">10</span>)
+        nMonth = (i % <span class="n">12</span>) + <span class="n">1</span>
+        nDay   = (i % <span class="n">28</span>) + <span class="n">1</span>
+        cDate  = <span class="s">""</span> + nYear
+        <span class="k">if</span> nMonth &lt; <span class="n">10</span> cDate += <span class="s">"0"</span> <span class="k">ok</span>
+        cDate += <span class="s">""</span> + nMonth
+        <span class="k">if</span> nDay &lt; <span class="n">10</span> cDate += <span class="s">"0"</span> <span class="k">ok</span>
+        cDate += <span class="s">""</span> + nDay
+
+        lActive = (i % <span class="n">5</span>) != <span class="n">0</span>    <span class="c"># 80% active</span>
+
+        cNotes = cPos + <span class="s">" in "</span> + cDept + <span class="s">" department"</span>
+
+        oDbf.<span class="f">append</span>()
+        oDbf.<span class="f">replace</span>(<span class="s">"ID"</span>,         i)
+        oDbf.<span class="f">replace</span>(<span class="s">"FIRSTNAME"</span>,  cFirstName)
+        oDbf.<span class="f">replace</span>(<span class="s">"LASTNAME"</span>,   cLastName)
+        oDbf.<span class="f">replace</span>(<span class="s">"CITY"</span>,       cCity)
+        oDbf.<span class="f">replace</span>(<span class="s">"DEPARTMENT"</span>, cDept)
+        oDbf.<span class="f">replace</span>(<span class="s">"POSITION"</span>,   cPos)
+        oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>,     nSalary)
+        oDbf.<span class="f">replace</span>(<span class="s">"HIREDATE"</span>,   cDate)
+        oDbf.<span class="f">replace</span>(<span class="s">"ACTIVE"</span>,     lActive)
+        oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>,       cNotes)
+
+        <span class="k">if</span> i % <span class="n">1000</span> = <span class="n">0</span>
+            ? <span class="s">"  Inserted "</span> + i + <span class="s">" records..."</span>
+        <span class="k">ok</span>
+
+    <span class="k">next</span>
+
+    nEnd        = clock()
+    nInsertTime = (nEnd - nStart) / clockspersecond()
+    ? <span class="s">"  Inserted "</span> + nRecords + <span class="s">" records in "</span> + nInsertTime + <span class="s">" seconds"</span>
+    ? <span class="s">"  Rate: "</span> + floor(nRecords / nInsertTime) + <span class="s">" records/second"</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 3: Close and Reopen</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 3: Close and reopen file ---"</span>
+
+    nStart = clock()
+    oDbf.<span class="f">close</span>()
+    nEnd = clock()
+    ? <span class="s">"  Closed in "</span> + ((nEnd - nStart) / clockspersecond()) + <span class="s">" seconds"</span>
+
+    nStart = clock()
+    oDbf   = <span class="k">new</span> <span class="t">DBFFile</span>
+    oDbf.<span class="f">open</span>(<span class="s">"performance_test.dbf"</span>)
+    nEnd   = clock()
+    ? <span class="s">"  Reopened in "</span> + ((nEnd - nStart) / clockspersecond()) + <span class="s">" seconds"</span>
+    ? <span class="s">"  Record count: "</span> + oDbf.<span class="f">recCount</span>()
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 4: Sequential Read</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 4: Sequential read (all records) ---"</span>
+
+    nStart       = clock()
+    nCount       = <span class="n">0</span>
+    nTotalSalary = <span class="n">0</span>
+
+    oDbf.<span class="f">goTop</span>()
+    <span class="k">while</span> !oDbf.<span class="f">isEof</span>()
+        cName  = oDbf.<span class="f">fieldGet</span>(<span class="s">"FIRSTNAME"</span>)
+        cCity  = oDbf.<span class="f">fieldGet</span>(<span class="s">"CITY"</span>)
+        nSal   = number(oDbf.<span class="f">fieldGet</span>(<span class="s">"SALARY"</span>))
+        nTotalSalary += nSal
+        nCount++
+        oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+    <span class="k">end</span>
+
+    nEnd      = clock()
+    nReadTime = (nEnd - nStart) / clockspersecond()
+    ? <span class="s">"  Read "</span> + nCount + <span class="s">" records in "</span> + nReadTime + <span class="s">" seconds"</span>
+    ? <span class="s">"  Rate: "</span> + floor(nCount / nReadTime) + <span class="s">" records/second"</span>
+    ? <span class="s">"  Average salary: "</span> + floor(nTotalSalary / nCount)
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 5: Random Access</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 5: Random access (1,000 reads) ---"</span>
+
+    nStart = clock()
+    nReads = <span class="n">1000</span>
+
+    <span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nReads
+        nRec  = (i * <span class="n">7</span>) % nRecords + <span class="n">1</span>
+        oDbf.<span class="f">goTo</span>(nRec)
+        cName = oDbf.<span class="f">fieldGet</span>(<span class="s">"FIRSTNAME"</span>) + <span class="s">" "</span> + oDbf.<span class="f">fieldGet</span>(<span class="s">"LASTNAME"</span>)
+    <span class="k">next</span>
+
+    nEnd        = clock()
+    nRandomTime = (nEnd - nStart) / clockspersecond()
+    ? <span class="s">"  "</span> + nReads + <span class="s">" random reads in "</span> + nRandomTime + <span class="s">" seconds"</span>
+    ? <span class="s">"  Rate: "</span> + floor(nReads / nRandomTime) + <span class="s">" reads/second"</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 6: Search / Locate</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 6: Search operations (locate / locateNext) ---"</span>
+
+    nStart = clock()
+    nFound = <span class="n">0</span>
+
+    <span class="c"># locate() always starts from record 1; locateNext() continues forward</span>
+    <span class="k">if</span> oDbf.<span class="f">locate</span>(<span class="s">"CITY"</span>, <span class="s">"Riyadh"</span>)
+        nFound++
+        <span class="k">while</span> oDbf.<span class="f">locateNext</span>(<span class="s">"CITY"</span>, <span class="s">"Riyadh"</span>)
+            nFound++
+        <span class="k">end</span>
+    <span class="k">ok</span>
+
+    nEnd        = clock()
+    nSearchTime = (nEnd - nStart) / clockspersecond()
+    ? <span class="s">"  Found "</span> + nFound + <span class="s">" 'Riyadh' records in "</span> + nSearchTime + <span class="s">" seconds"</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 7: Update 1,000 Records (5% salary raise)</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 7: Update 1,000 records (5% salary raise) ---"</span>
+
+    nStart   = clock()
+    nUpdates = <span class="n">1000</span>
+
+    <span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nUpdates
+        nRec       = (i * <span class="n">3</span>) % nRecords + <span class="n">1</span>
+        oDbf.<span class="f">goTo</span>(nRec)
+        nOldSalary = number(oDbf.<span class="f">fieldGet</span>(<span class="s">"SALARY"</span>))
+        oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>, nOldSalary * <span class="n">1.05</span>)
+    <span class="k">next</span>
+
+    nEnd        = clock()
+    nUpdateTime = (nEnd - nStart) / clockspersecond()
+    ? <span class="s">"  Updated "</span> + nUpdates + <span class="s">" records in "</span> + nUpdateTime + <span class="s">" seconds"</span>
+    ? <span class="s">"  Rate: "</span> + floor(nUpdates / nUpdateTime) + <span class="s">" updates/second"</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 8: Read Memo Fields (1,000 reads)</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 8: Read memo fields (1,000 records) ---"</span>
+
+    nStart     = clock()
+    nMemoReads = <span class="n">1000</span>
+
+    <span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nMemoReads
+        nRec   = (i * <span class="n">11</span>) % nRecords + <span class="n">1</span>
+        oDbf.<span class="f">goTo</span>(nRec)
+        cNotes = oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)
+    <span class="k">next</span>
+
+    nEnd      = clock()
+    nMemoTime = (nEnd - nStart) / clockspersecond()
+    ? <span class="s">"  Read "</span> + nMemoReads + <span class="s">" memo fields in "</span> + nMemoTime + <span class="s">" seconds"</span>
+    ? <span class="s">"  Rate: "</span> + floor(nMemoReads / nMemoTime) + <span class="s">" reads/second"</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 9: Export All to List</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 9: Export all to list ---"</span>
+
+    nStart = clock()
+    aAll   = oDbf.<span class="f">toList</span>()
+    nEnd   = clock()
+    nExportTime = (nEnd - nStart) / clockspersecond()
+    ? <span class="s">"  Exported "</span> + len(aAll) + <span class="s">" records in "</span> + nExportTime + <span class="s">" seconds"</span>
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Step 10: Delete 500 Records and Pack</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    ? <span class="s">""</span>
+    ? <span class="s">"--- Step 10: Delete 500 records and pack (DBF + FPT) ---"</span>
+
+    nStart   = clock()
+    nDeletes = <span class="n">500</span>
+
+    <span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nDeletes
+        nRec = (i * <span class="n">19</span>) % nRecords + <span class="n">1</span>
+        oDbf.<span class="f">goTo</span>(nRec)
+        oDbf.<span class="f">deleteRec</span>()
+    <span class="k">next</span>
+
+    nDeleteTime = clock()
+    ? <span class="s">"  Marked "</span> + nDeletes + <span class="s">" records for deletion in "</span> +
+      ((nDeleteTime - nStart) / clockspersecond()) + <span class="s">" seconds"</span>
+
+    nPackStart = clock()
+    oDbf.<span class="f">pack</span>()
+    nEnd       = clock()
+    nPackTime  = (nEnd - nPackStart) / clockspersecond()
+    ? <span class="s">"  Pack completed in "</span> + nPackTime + <span class="s">" seconds"</span>
+    ? <span class="s">"  Records after pack: "</span> + oDbf.<span class="f">recCount</span>()
+
+    <span class="c"># ---------------------------------------------------------------</span>
+    <span class="c"># Close and Summary</span>
+    <span class="c"># ---------------------------------------------------------------</span>
+
+    oDbf.<span class="f">close</span>()
+
+    ? <span class="s">""</span>
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">"  Performance Test Summary"</span>
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">""</span>
+    ? <span class="s">"  Insert 10,000 records : "</span> + nInsertTime  + <span class="s">" sec ("</span> + floor(nRecords   / nInsertTime)  + <span class="s">" rec/sec)"</span>
+    ? <span class="s">"  Sequential read all   : "</span> + nReadTime    + <span class="s">" sec ("</span> + floor(nCount     / nReadTime)    + <span class="s">" rec/sec)"</span>
+    ? <span class="s">"  Random access (1000)  : "</span> + nRandomTime  + <span class="s">" sec ("</span> + floor(nReads     / nRandomTime)  + <span class="s">" reads/sec)"</span>
+    ? <span class="s">"  Update (1000)         : "</span> + nUpdateTime  + <span class="s">" sec ("</span> + floor(nUpdates   / nUpdateTime)  + <span class="s">" rec/sec)"</span>
+    ? <span class="s">"  Memo read (1000)      : "</span> + nMemoTime    + <span class="s">" sec ("</span> + floor(nMemoReads / nMemoTime)    + <span class="s">" reads/sec)"</span>
+    ? <span class="s">"  Export to list        : "</span> + nExportTime  + <span class="s">" sec"</span>
+    ? <span class="s">"  Pack (DBF+FPT)        : "</span> + nPackTime    + <span class="s">" sec"</span>
+    ? <span class="s">""</span>
+    ? <span class="s">"=============================================="</span>
+    ? <span class="s">"  Test completed!"</span>
+    ? <span class="s">"=============================================="</span></code></pre></div></details>
+<div class="pager"><a href="example.html"><small>Previous</small>Complete example</a><a class="next" href="api-core.html"><small>Next</small>Files, navigation and fields</a></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>

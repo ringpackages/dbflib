@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete example · DBFLib</title>
+<meta name="description" content="Create, fill, search, update, export, pack and close a table.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html">Overview</a>
+<a href="getting-started.html">Getting started</a>
+<a href="fields.html">Field types and constants</a>
+<a href="example.html" class="cur">Complete example</a>
+<a href="samples.html">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html">Files, navigation and fields</a>
+<a href="api-records.html">Records, memos, maintenance and export</a>
+<a href="errors.html">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+<h1>Complete example</h1><p class="lead">Create, fill, search, update, export, pack and close a table.</p>
+<h2 id="complete-example">Complete Example<a class="anchor" href="#complete-example">#</a></h2>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="k">load</span> <span class="s">"dbflib.ring"</span>
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 1. Create a table</span>
+<span class="c"># -------------------------------------------------------</span>
+oDbf = <span class="k">new</span> <span class="t">DBFFile</span>
+oDbf.<span class="f">create</span>(<span class="s">"staff.dbf"</span>, [
+    [<span class="s">"ID"</span>,      <span class="s">"N"</span>,  <span class="n">6</span>, <span class="n">0</span>],
+    [<span class="s">"NAME"</span>,    <span class="s">"C"</span>, <span class="n">30</span>, <span class="n">0</span>],
+    [<span class="s">"DEPT"</span>,    <span class="s">"C"</span>, <span class="n">20</span>, <span class="n">0</span>],
+    [<span class="s">"SALARY"</span>,  <span class="s">"N"</span>, <span class="n">12</span>, <span class="n">2</span>],
+    [<span class="s">"ACTIVE"</span>,  <span class="s">"L"</span>,  <span class="n">1</span>, <span class="n">0</span>],
+    [<span class="s">"BIO"</span>,     <span class="s">"M"</span>, <span class="n">10</span>, <span class="n">0</span>]
+])
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 2. Insert records — replace() works on all field types</span>
+<span class="c"># -------------------------------------------------------</span>
+aStaff = [
+    [<span class="n">1</span>, <span class="s">"Ahmed Al-Rashid"</span>, <span class="s">"Engineering"</span>, <span class="n">85000.00</span>, <span class="k">true</span>,  <span class="s">"Lead engineer."</span>],
+    [<span class="n">2</span>, <span class="s">"Fatima Hassan"</span>,   <span class="s">"HR"</span>,          <span class="n">72000.00</span>, <span class="k">true</span>,  <span class="s">"HR director."</span>],
+    [<span class="n">3</span>, <span class="s">"Omar bin Said"</span>,   <span class="s">"Finance"</span>,     <span class="n">65000.00</span>, <span class="k">false</span>, <span class="s">"Contract ended."</span>],
+    [<span class="n">4</span>, <span class="s">"Sara Abdullah"</span>,   <span class="s">"Engineering"</span>, <span class="n">91000.00</span>, <span class="k">true</span>,  <span class="s">"VP Engineering."</span>]
+]
+
+nCount = len(aStaff)
+<span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> nCount
+    r = aStaff[i]
+    oDbf.<span class="f">append</span>()
+    oDbf.<span class="f">replace</span>(<span class="s">"ID"</span>,     r[<span class="n">1</span>])
+    oDbf.<span class="f">replace</span>(<span class="s">"NAME"</span>,   r[<span class="n">2</span>])
+    oDbf.<span class="f">replace</span>(<span class="s">"DEPT"</span>,   r[<span class="n">3</span>])
+    oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>, r[<span class="n">4</span>])
+    oDbf.<span class="f">replace</span>(<span class="s">"ACTIVE"</span>, r[<span class="n">5</span>])
+    oDbf.<span class="f">replace</span>(<span class="s">"BIO"</span>,    r[<span class="n">6</span>])   <span class="c"># memo — no special function needed</span>
+<span class="k">next</span>
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 3. Read all records — fieldGet() works on all field types</span>
+<span class="c"># -------------------------------------------------------</span>
+? <span class="s">"=== All Staff ==="</span>
+oDbf.<span class="f">goTop</span>()
+<span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+    ? trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) + <span class="s">" ("</span> + trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"DEPT"</span>)) + <span class="s">")"</span>
+    ? <span class="s">"  Bio: "</span> + oDbf.<span class="f">fieldGet</span>(<span class="s">"BIO"</span>)   <span class="c"># memo — same as any other field</span>
+    oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+<span class="k">end</span>
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 4. Search</span>
+<span class="c"># -------------------------------------------------------</span>
+? <span class="s">""</span>
+? <span class="s">"=== Engineering Department ==="</span>
+<span class="k">if</span> oDbf.<span class="f">locate</span>(<span class="s">"DEPT"</span>, <span class="s">"Engineering"</span>)
+    ? trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>))
+    <span class="k">while</span> oDbf.<span class="f">locateNext</span>(<span class="s">"DEPT"</span>, <span class="s">"Engineering"</span>)
+        ? trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>))
+    <span class="k">end</span>
+<span class="k">ok</span>
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 5. Update — replace() on a memo field works like any field</span>
+<span class="c"># -------------------------------------------------------</span>
+oDbf.<span class="f">goTo</span>(<span class="n">1</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>, <span class="n">90000.00</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"BIO"</span>,    <span class="s">"Lead engineer. Promoted 2024."</span>)
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 6. Export — toList() includes memo content automatically</span>
+<span class="c"># -------------------------------------------------------</span>
+aAll = oDbf.<span class="f">toList</span>()
+? <span class="s">""</span>
+? <span class="s">"Exported "</span> + len(aAll) + <span class="s">" records"</span>
+? <span class="s">"Record 1 BIO: "</span> + aAll[<span class="n">1</span>][<span class="n">6</span>]   <span class="c"># memo text in column 6</span>
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 7. Delete inactive staff and pack (compacts DBF + FPT)</span>
+<span class="c"># -------------------------------------------------------</span>
+oDbf.<span class="f">goTop</span>()
+<span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+    <span class="k">if</span> ! oDbf.<span class="f">fieldGet</span>(<span class="s">"ACTIVE"</span>)
+        oDbf.<span class="f">deleteRec</span>()
+    <span class="k">ok</span>
+    oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+<span class="k">end</span>
+oDbf.<span class="f">pack</span>()
+? <span class="s">"Records after pack: "</span> + oDbf.<span class="f">recCount</span>()
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 8. Set code page and show info</span>
+<span class="c"># -------------------------------------------------------</span>
+oDbf.<span class="f">setCodePage</span>(C_CODEPAGE_WIN_1256)
+? <span class="s">""</span>
+? oDbf.<span class="f">info</span>()
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 9. Copy structure to a new file</span>
+<span class="c"># -------------------------------------------------------</span>
+oDbf.<span class="f">copyStructure</span>(<span class="s">"staff_archive.dbf"</span>)
+
+<span class="c"># -------------------------------------------------------</span>
+<span class="c"># 10. Close</span>
+<span class="c"># -------------------------------------------------------</span>
+oDbf.<span class="f">close</span>()</code></pre></div>
+<div class="pager"><a href="fields.html"><small>Previous</small>Field types and constants</a><a class="next" href="samples.html"><small>Next</small>Samples</a></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>

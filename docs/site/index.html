@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · DBFLib</title>
+<meta name="description" content="Read, write and maintain Visual FoxPro DBF and FPT files from Ring.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html" class="cur">Overview</a>
+<a href="getting-started.html">Getting started</a>
+<a href="fields.html">Field types and constants</a>
+<a href="example.html">Complete example</a>
+<a href="samples.html">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html">Files, navigation and fields</a>
+<a href="api-records.html">Records, memos, maintenance and export</a>
+<a href="errors.html">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+
+<h2 id="introduction">Introduction<a class="anchor" href="#introduction">#</a></h2>
+<p>A pure-Ring library for reading, writing, and maintaining Visual FoxPro <code>.dbf</code> database files and their companion <code>.fpt</code> memo files.</p>
+<p>DBFLib gives Ring programs full read/write access to Visual FoxPro <code>.dbf</code> and <code>.fpt</code> files. It handles the complete file lifecycle: creating tables, appending and updating records, soft-deleting and recalling, packing (physical removal of deleted records), and compacting memo files to reclaim orphaned FPT blocks.</p>
+<p><strong>All field types — including memo fields — are accessed through the same uniform API.</strong> <code>fieldGet()</code>, <code>fieldPut()</code>, and <code>replace()</code> work identically on character, numeric, logical, date, integer, and memo fields. The library handles FPT file I/O transparently; no special memo functions are needed for normal use.</p>
+<p>Files produced by the library open correctly in Visual FoxPro and any other tool that reads the Visual FoxPro file format.</p>
+<h2 id="file-format-compatibility">File format compatibility<a class="anchor" href="#file-format-compatibility">#</a></h2>
+<div class="tablewrap"><table><thead><tr><th>Feature</th><th>Support</th></tr></thead><tbody><tr><td>Visual FoxPro <code>.dbf</code> (no memo)</td><td>Read / Write</td></tr><tr><td>Visual FoxPro <code>.dbf</code> + <code>.fpt</code> (with memo)</td><td>Read / Write</td></tr><tr><td>VFP binary memo block pointers</td><td>Yes</td></tr><tr><td>VFP 263-byte backlink area</td><td>Yes</td></tr><tr><td>FPT 64-byte block size</td><td>Yes</td></tr><tr><td>Code page / language driver byte</td><td>Yes</td></tr><tr><td>Deletion flag byte</td><td>Yes</td></tr><tr><td>EOF marker (0x1A)</td><td>Yes</td></tr></tbody></table></div>
+<h2 id="known-limitations">Known limitations<a class="anchor" href="#known-limitations">#</a></h2>
+<p><strong>No FPT block reuse on write.</strong> Every call to <code>replace()</code> (or <code>memoWrite()</code>) on a memo field appends a new block to the FPT file. The previous block becomes orphaned. Call <code>pack()</code> or <code>packFpt()</code> periodically to reclaim the space.</p>
+<p><strong>No index file support.</strong> <code>locate()</code> and <code>locateNext()</code> always perform a full sequential scan. For keyed random access on large tables, build an in-memory index from <code>toList()</code>.</p>
+<p><strong>No transaction support.</strong> Each navigation call or <code>close()</code> writes the current record directly to disk with no rollback capability.</p>
+<p><strong>Date fields are strings.</strong> Date values are stored and returned as 8-character <code>YYYYMMDD</code> strings. The library does not validate, convert, or compute dates.</p>
+<p><strong>Single-user access.</strong> The library does not implement multi-user locking.</p>
+<h2 id="where-to-go-next">Where to go next<a class="anchor" href="#where-to-go-next">#</a></h2>
+<ul><li><a href="getting-started.html">Getting started</a>: install and the first table.</li><li><a href="fields.html">Field types and constants</a>: the field types, the constants and the field definitions.</li><li><a href="example.html">Complete example</a>: create, fill, search, update, export, pack and close a table.</li><li><a href="samples.html">Samples</a>: the 3 programs of the package.</li><li>API reference: <a href="api-core.html">Files, navigation and fields</a>, <a href="api-records.html">Records, memos, maintenance and export</a>, <a href="errors.html">Error handling and code pages</a>.</li></ul>
+<h2 id="license">License<a class="anchor" href="#license">#</a></h2>
+<p>MIT License.</p>
+<div class="pager"><span></span><a class="next" href="getting-started.html"><small>Next</small>Getting started</a></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files, navigation and fields · DBFLib</title>
+<meta name="description" content="Opening and creating files, moving between records, and reading and writing fields.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html">Overview</a>
+<a href="getting-started.html">Getting started</a>
+<a href="fields.html">Field types and constants</a>
+<a href="example.html">Complete example</a>
+<a href="samples.html">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html" class="cur">Files, navigation and fields</a>
+<a href="api-records.html">Records, memos, maintenance and export</a>
+<a href="errors.html">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+<h1>Files, navigation and fields</h1><p class="lead">Opening and creating files, moving between records, and reading and writing fields.</p>
+<h2 id="opening-and-creating-files">Opening and Creating Files<a class="anchor" href="#opening-and-creating-files">#</a></h2>
+<h3 id="openppath-true"><code>open(pPath)</code> → <code>true</code><a class="anchor" href="#openppath-true">#</a></h3>
+<p>Opens an existing <code>.dbf</code> file. If the file cannot be opened for read/write it is opened read-only. The companion <code>.fpt</code> memo file is opened automatically when present.</p>
+<p>After a successful open, the current record is positioned at record 1 (<code>goTop()</code> is called internally). If the file has no records, <code>isEof()</code> and <code>isBof()</code> are both <code>true</code>.</p>
+<p><strong>Raises</strong> if the file cannot be opened at all.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf = <span class="k">new</span> <span class="t">DBFFile</span>
+oDbf.<span class="f">open</span>(<span class="s">"customers.dbf"</span>)</code></pre></div>
+<h3 id="createppath-pfielddefs-true"><code>create(pPath, pFieldDefs)</code> → <code>true</code><a class="anchor" href="#createppath-pfielddefs-true">#</a></h3>
+<p>Creates a new <code>.dbf</code> file with the given field definitions. If any field has type <code>M</code> or <code>G</code>, a companion <code>.fpt</code> file is created automatically.</p>
+<p>The file version is set to <code>C_DBF_VERSION_DBASE3</code> (no memo) or <code>C_DBF_VERSION_FOXPRO</code> (with memo). The code page defaults to <code>C_CODEPAGE_WIN_1252</code>.</p>
+<p><strong>Raises</strong> if the field list is empty or the file cannot be created.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf = <span class="k">new</span> <span class="t">DBFFile</span>
+oDbf.<span class="f">create</span>(<span class="s">"orders.dbf"</span>, [
+    [<span class="s">"ORDERID"</span>,  <span class="s">"N"</span>,  <span class="n">8</span>, <span class="n">0</span>],
+    [<span class="s">"CUSTNAME"</span>, <span class="s">"C"</span>, <span class="n">40</span>, <span class="n">0</span>],
+    [<span class="s">"AMOUNT"</span>,   <span class="s">"N"</span>, <span class="n">12</span>, <span class="n">2</span>],
+    [<span class="s">"ORDERDATE"</span>,<span class="s">"D"</span>,  <span class="n">8</span>, <span class="n">0</span>],
+    [<span class="s">"NOTES"</span>,    <span class="s">"M"</span>, <span class="n">10</span>, <span class="n">0</span>]
+])</code></pre></div>
+<h3 id="close"><code>close()</code><a class="anchor" href="#close">#</a></h3>
+<p>Flushes any pending record changes to disk, writes the final file header, and closes both the <code>.dbf</code> and <code>.fpt</code> file handles. Always call <code>close()</code> when finished; not calling it may leave the last modified record unsaved.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf.<span class="f">close</span>()</code></pre></div>
+<h2 id="navigation">Navigation<a class="anchor" href="#navigation">#</a></h2>
+<p>The library maintains a <strong>current record pointer</strong>. Navigation methods update this pointer and load the record into an internal buffer. Two boolean flags track boundary state:</p>
+<ul><li><strong>BOF</strong> (Beginning Of File) — <code>true</code> when the pointer is at or before record 1.</li><li><strong>EOF</strong> (End Of File) — <code>true</code> when the pointer is past the last record.</li></ul>
+<p>When both are <code>true</code> the table is empty.</p>
+<h3 id="gotop"><code>goTop()</code><a class="anchor" href="#gotop">#</a></h3>
+<p>Moves to the first record and reads it. Sets <code>isBof()</code> = <code>true</code>, <code>isEof()</code> = <code>false</code>. If the table is empty, sets both to <code>true</code>.</p>
+<h3 id="gobottom"><code>goBottom()</code><a class="anchor" href="#gobottom">#</a></h3>
+<p>Moves to the last record and reads it. Sets <code>isBof()</code> = <code>false</code>, <code>isEof()</code> = <code>false</code>. If the table is empty, sets both to <code>true</code>.</p>
+<h3 id="gotoprec"><code>goTo(pRec)</code><a class="anchor" href="#gotoprec">#</a></h3>
+<p>Moves to the record at physical position <code>pRec</code> (1-based). If <code>pRec</code> is less than 1, sets <code>isBof()</code> = <code>true</code>. If <code>pRec</code> is greater than <code>recCount()</code>, sets <code>isEof()</code> = <code>true</code>.</p>
+<h3 id="skippcount"><code>skip(pCount)</code><a class="anchor" href="#skippcount">#</a></h3>
+<p>Moves forward or backward by <code>pCount</code> records. Positive values move forward; negative values move backward. Sets EOF or BOF if the pointer goes past the boundaries.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf.<span class="f">goTop</span>()
+<span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+    <span class="c"># process record</span>
+    oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+<span class="k">end</span></code></pre></div>
+<h3 id="iseof-true-false"><code>isEof()</code> → <code>true</code> / <code>false</code><a class="anchor" href="#iseof-true-false">#</a></h3>
+<p>Returns <code>true</code> when the current position is past the last record.</p>
+<h3 id="isbof-true-false"><code>isBof()</code> → <code>true</code> / <code>false</code><a class="anchor" href="#isbof-true-false">#</a></h3>
+<p>Returns <code>true</code> when the current position is at or before record 1, or when the table is empty.</p>
+<h3 id="recno-number"><code>recNo()</code> → number<a class="anchor" href="#recno-number">#</a></h3>
+<p>Returns the 1-based physical position of the current record. Returns <code>0</code> when at BOF and <code>recCount() + 1</code> when at EOF.</p>
+<h3 id="reccount-number"><code>recCount()</code> → number<a class="anchor" href="#reccount-number">#</a></h3>
+<p>Returns the total number of records in the table, including soft-deleted ones.</p>
+<h3 id="isdeleted-true-false"><code>isDeleted()</code> → <code>true</code> / <code>false</code><a class="anchor" href="#isdeleted-true-false">#</a></h3>
+<p>Returns <code>true</code> if the current record has been soft-deleted with <code>deleteRec()</code>.</p>
+<h2 id="reading-fields">Reading Fields<a class="anchor" href="#reading-fields">#</a></h2>
+<h3 id="fieldgetpfieldname-value"><code>fieldGet(pFieldName)</code> → value<a class="anchor" href="#fieldgetpfieldname-value">#</a></h3>
+<p>Returns the value of the named field in the current record. Works uniformly across all field types including memo fields.</p>
+<div class="tablewrap"><table><thead><tr><th>Field Type</th><th>Return Value</th></tr></thead><tbody><tr><td><code>C</code></td><td>String (space-padded to field width)</td></tr><tr><td><code>N</code>, <code>F</code></td><td>Trimmed numeric string (e.g. <code>"85000.50"</code>)</td></tr><tr><td><code>D</code></td><td>Trimmed date string in <code>YYYYMMDD</code> format</td></tr><tr><td><code>L</code></td><td><code>true</code> or <code>false</code></td></tr><tr><td><code>I</code></td><td>Number (decoded from 4-byte little-endian binary)</td></tr><tr><td><code>M</code>, <code>G</code></td><td>Memo text string read from the FPT file</td></tr></tbody></table></div>
+<p>Use <code>trim()</code> on <code>C</code>, <code>N</code>, <code>F</code>, and <code>D</code> values to strip padding.</p>
+<p><strong>Raises</strong> if the field name does not exist.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>cName   = trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>))
+nSalary = number(oDbf.<span class="f">fieldGet</span>(<span class="s">"SALARY"</span>))
+lActive = oDbf.<span class="f">fieldGet</span>(<span class="s">"ACTIVE"</span>)
+cDate   = oDbf.<span class="f">fieldGet</span>(<span class="s">"HIREDATE"</span>)   <span class="c"># e.g. "20230115"</span>
+cNotes  = oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)      <span class="c"># memo — works like any other field</span></code></pre></div>
+<h3 id="fieldnamepidx-string"><code>fieldName(pIdx)</code> → string<a class="anchor" href="#fieldnamepidx-string">#</a></h3>
+<p>Returns the name of field number <code>pIdx</code> (1-based). Returns <code>""</code> if out of range.</p>
+<h3 id="fieldtypepidx-string"><code>fieldType(pIdx)</code> → string<a class="anchor" href="#fieldtypepidx-string">#</a></h3>
+<p>Returns the single-character type code of field number <code>pIdx</code>.</p>
+<h3 id="fieldlenpidx-number"><code>fieldLen(pIdx)</code> → number<a class="anchor" href="#fieldlenpidx-number">#</a></h3>
+<p>Returns the storage length in bytes of field number <code>pIdx</code>.</p>
+<h3 id="fielddecpidx-number"><code>fieldDec(pIdx)</code> → number<a class="anchor" href="#fielddecpidx-number">#</a></h3>
+<p>Returns the number of decimal places of field number <code>pIdx</code>.</p>
+<h3 id="fieldcount-number"><code>fieldCount()</code> → number<a class="anchor" href="#fieldcount-number">#</a></h3>
+<p>Returns the total number of fields in the table.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="k">for</span> i = <span class="n">1</span> <span class="k">to</span> oDbf.<span class="f">fieldCount</span>()
+    ? oDbf.<span class="f">fieldName</span>(i) + <span class="s">" "</span> + oDbf.<span class="f">fieldType</span>(i) + <span class="s">" "</span> + oDbf.<span class="f">fieldLen</span>(i)
+<span class="k">next</span></code></pre></div>
+<h2 id="writing-fields">Writing Fields<a class="anchor" href="#writing-fields">#</a></h2>
+<h3 id="fieldputpfieldname-pvalue"><code>fieldPut(pFieldName, pValue)</code><a class="anchor" href="#fieldputpfieldname-pvalue">#</a></h3>
+<p>Sets the value of the named field in the current record. Works uniformly across all field types including memo fields. The record is not written to disk until the next navigation call or <code>close()</code>.</p>
+<p><strong>Raises</strong> if the field name does not exist, the file is read-only, or a numeric value is too wide for its field.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf.<span class="f">fieldPut</span>(<span class="s">"NAME"</span>,   <span class="s">"Sara Abdullah"</span>)
+oDbf.<span class="f">fieldPut</span>(<span class="s">"SALARY"</span>, <span class="n">91000.00</span>)
+oDbf.<span class="f">fieldPut</span>(<span class="s">"ACTIVE"</span>, <span class="k">true</span>)
+oDbf.<span class="f">fieldPut</span>(<span class="s">"NOTES"</span>,  <span class="s">"Project manager, joined 2021."</span>)   <span class="c"># memo</span></code></pre></div>
+<h3 id="replacepfieldname-pvalue"><code>replace(pFieldName, pValue)</code><a class="anchor" href="#replacepfieldname-pvalue">#</a></h3>
+<p>Alias for <code>fieldPut()</code>. Provided for familiarity with FoxPro/dBASE syntax. Identical behaviour in every respect.</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code>oDbf.<span class="f">replace</span>(<span class="s">"NAME"</span>,   <span class="s">"Sara Abdullah"</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>, <span class="n">91000.00</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>,  <span class="s">"Updated bio."</span>)   <span class="c"># memo — no special handling needed</span></code></pre></div>
+<div class="pager"><a href="samples.html"><small>Previous</small>Samples</a><a class="next" href="api-records.html"><small>Next</small>Records, memos, maintenance and export</a></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>

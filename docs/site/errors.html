@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error handling and code pages · DBFLib</title>
+<meta name="description" content="How errors are reported, and the code page constants and names.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html">Overview</a>
+<a href="getting-started.html">Getting started</a>
+<a href="fields.html">Field types and constants</a>
+<a href="example.html">Complete example</a>
+<a href="samples.html">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html">Files, navigation and fields</a>
+<a href="api-records.html">Records, memos, maintenance and export</a>
+<a href="errors.html" class="cur">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+<h1>Error handling and code pages</h1><p class="lead">How errors are reported, and the code page constants and names.</p>
+<h2 id="error-handling">Error Handling<a class="anchor" href="#error-handling">#</a></h2>
+<p>All errors are raised using Ring's <code>raise()</code> mechanism. Wrap calls in <code>try / catch / done</code> blocks to handle them:</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="k">try</span>
+    oDbf.<span class="f">open</span>(<span class="s">"missing.dbf"</span>)
+<span class="k">catch</span>
+    ? <span class="s">"Could not open file: "</span> + cCatchError
+<span class="k">done</span></code></pre></div>
+<p>Common error messages:</p>
+<div class="tablewrap"><table><thead><tr><th>Message</th><th>Cause</th></tr></thead><tbody><tr><td><code>DBFLib Error: Cannot open file: &lt;path&gt;</code></td><td>File not found or no read permission</td></tr><tr><td><code>DBFLib Error: Cannot create file: &lt;path&gt;</code></td><td>No write permission or invalid path</td></tr><tr><td><code>DBFLib Error: File is read-only</code></td><td>Write attempted on a read-only file</td></tr><tr><td><code>DBFLib Error: Field not found: &lt;name&gt;</code></td><td>Field name does not exist in the table</td></tr><tr><td><code>DBFLib Error: Field is not a memo field: &lt;name&gt;</code></td><td><code>memoRead()</code>/<code>memoWrite()</code> called on a non-memo field</td></tr><tr><td><code>DBFLib Error: No FPT file open</code></td><td>Memo write attempted but FPT could not be found or created</td></tr><tr><td><code>DBFLib Error: Value '...' is too wide for field &lt;name&gt;</code></td><td>Numeric value exceeds field width</td></tr><tr><td><code>DBFLib Error: Invalid DBF header (too short)</code></td><td>File is corrupt or not a DBF file</td></tr><tr><td><code>DBFLib Error: No fields defined</code></td><td><code>create()</code> called with an empty field list</td></tr><tr><td><code>DBFLib Warning: Memo flag set but no FPT found</code></td><td>Printed (not raised) when no <code>.fpt</code> companion file is found beside the <code>.dbf</code></td></tr></tbody></table></div>
+<h2 id="code-page-reference">Code Page Reference<a class="anchor" href="#code-page-reference">#</a></h2>
+<p>Byte[29] values are sourced from <strong>Microsoft VFP9 CPZERO.PRG</strong> — the official VFP9 utility that writes codepage markers directly into DBF headers. All values have been verified to open silently in VFP9 without triggering the "Select Code Page" dialog (where applicable to the host OS).</p>
+<div class="callout note"><span class="t">Note</span><p><strong>Note on OS-dependent codepages:</strong> CP1255 (Hebrew) and CP1256 (Arabic) are only shown in the VFP9 codepage dialog on their respective OS locales. A file marked  (Hebrew) will open silently on a Hebrew Windows machine; a file marked  (Arabic) will open silently on an Arabic Windows machine. The byte values are correct regardless.</p></div>
+<div class="callout note"><span class="t">Note</span><p><strong>UTF-8 is not supported.</strong> The DBF format stores text in fixed-width fields; variable-width encodings are incompatible with this structure. For Arabic text use ; for Hebrew use .</p></div>
+<h3 id="no-codepage-marker">No codepage marker<a class="anchor" href="#no-codepage-marker">#</a></h3>
+<div class="tablewrap"><table><thead><tr><th>Constant</th><th>Value</th><th>Description</th></tr></thead><tbody><tr><td><code>C_CODEPAGE_NONE</code></td><td><code>0x00</code></td><td>No codepage — VFP will prompt on open</td></tr></tbody></table></div>
+<h3 id="ms-dos-codepages">MS-DOS codepages<a class="anchor" href="#ms-dos-codepages">#</a></h3>
+<div class="tablewrap"><table><thead><tr><th>Constant</th><th>Value</th><th>Description</th></tr></thead><tbody><tr><td><code>C_CODEPAGE_DOS_437</code></td><td><code>0x01</code></td><td>DOS USA</td></tr><tr><td><code>C_CODEPAGE_DOS_850</code></td><td><code>0x02</code></td><td>DOS International</td></tr><tr><td><code>C_CODEPAGE_DOS_852</code></td><td><code>0x64</code></td><td>DOS Eastern European</td></tr><tr><td><code>C_CODEPAGE_DOS_865</code></td><td><code>0x66</code></td><td>DOS Nordic</td></tr><tr><td><code>C_CODEPAGE_DOS_866</code></td><td><code>0x65</code></td><td>DOS Russian</td></tr><tr><td><code>C_CODEPAGE_DOS_861</code></td><td><code>0x67</code></td><td>DOS Icelandic</td></tr><tr><td><code>C_CODEPAGE_DOS_857</code></td><td><code>0x6B</code></td><td>DOS Turkish</td></tr><tr><td><code>C_CODEPAGE_DOS_737</code></td><td><code>0x6A</code></td><td>DOS Greek</td></tr><tr><td><code>C_CODEPAGE_DOS_863</code></td><td><code>0x6C</code></td><td>DOS French Canadian</td></tr></tbody></table></div>
+<h3 id="macintosh-codepages">Macintosh codepages<a class="anchor" href="#macintosh-codepages">#</a></h3>
+<div class="tablewrap"><table><thead><tr><th>Constant</th><th>Value</th><th>Description</th></tr></thead><tbody><tr><td><code>C_CODEPAGE_MAC_ROMAN</code></td><td><code>0x04</code></td><td>Macintosh Roman</td></tr></tbody></table></div>
+<h3 id="windows-codepages">Windows codepages<a class="anchor" href="#windows-codepages">#</a></h3>
+<div class="tablewrap"><table><thead><tr><th>Constant</th><th>Value</th><th>Description</th></tr></thead><tbody><tr><td><code>C_CODEPAGE_WIN_1252</code></td><td><code>0x03</code></td><td>Windows Western European (ANSI) <em>(default)</em></td></tr><tr><td><code>C_CODEPAGE_WIN_874</code></td><td><code>0x7C</code></td><td>Windows/DOS Thai</td></tr><tr><td><code>C_CODEPAGE_WIN_1250</code></td><td><code>0xC8</code></td><td>Windows Central European</td></tr><tr><td><code>C_CODEPAGE_WIN_1251</code></td><td><code>0xC9</code></td><td>Windows Cyrillic / Russian</td></tr><tr><td><code>C_CODEPAGE_WIN_1253</code></td><td><code>0xCB</code></td><td>Windows Greek</td></tr><tr><td><code>C_CODEPAGE_WIN_1254</code></td><td><code>0xCA</code></td><td>Windows Turkish</td></tr><tr><td><code>C_CODEPAGE_WIN_1255</code></td><td><code>0x7D</code></td><td>Windows Hebrew <em>(Hebrew OS only)</em></td></tr><tr><td><code>C_CODEPAGE_WIN_1256</code></td><td><code>0x7E</code></td><td>Windows Arabic <em>(Arabic OS only)</em></td></tr><tr><td><code>C_CODEPAGE_WIN_1257</code></td><td><code>0xCC</code></td><td>Windows Baltic</td></tr></tbody></table></div>
+<h3 id="codepages-not-supported-by-vfp9">Codepages not supported by VFP9<a class="anchor" href="#codepages-not-supported-by-vfp9">#</a></h3>
+<p>The following codepages have no official byte[29] assignment in VFP9 and are not included in the library: CP860 (Portuguese DOS), CP862 (Hebrew DOS), CP864 (Arabic DOS), CP775 (Baltic DOS).</p>
+<div class="pager"><a href="api-records.html"><small>Previous</small>Records, memos, maintenance and export</a><span></span></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>

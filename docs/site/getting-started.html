@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · DBFLib</title>
+<meta name="description" content="Install the package and create, fill and read the first table.">
+<link rel="stylesheet" href="assets/style.css">
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+	<button class="iconbtn" id="menu" aria-label="Menu">☰</button>
+	<a class="brand" href="index.html"><span class="logo">D</span>DBFLib<small>DBF and FPT files for Ring</small></a>
+	<span class="spacer"></span>
+	<div class="search">
+		<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+		<input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off">
+		<div class="results" id="results"></div>
+	</div>
+	<button class="iconbtn" id="theme" aria-label="Theme">☾</button>
+</header>
+<nav class="sidebar">
+<h4>Start</h4>
+<a href="index.html">Overview</a>
+<a href="getting-started.html" class="cur">Getting started</a>
+<a href="fields.html">Field types and constants</a>
+<a href="example.html">Complete example</a>
+<a href="samples.html">Samples</a>
+<h4>API reference</h4>
+<a href="api-core.html">Files, navigation and fields</a>
+<a href="api-records.html">Records, memos, maintenance and export</a>
+<a href="errors.html">Error handling and code pages</a>
+</nav>
+<main>
+<article>
+<h1>Getting started</h1><p class="lead">Install the package and create, fill and read the first table.</p>
+<h2 id="install">Install<a class="anchor" href="#install">#</a></h2>
+<p>Install the package with <strong>RingPM</strong>, the Ring package manager, in one step:</p>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Shell</span><button class="copy" type="button">Copy</button></div><pre><code>ringpm install dbflib from ringpackages</code></pre></div>
+<p>No external dependencies are required.</p>
+<h2 id="quick-start">Quick start<a class="anchor" href="#quick-start">#</a></h2>
+<div class="code"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>Ring</span><button class="copy" type="button">Copy</button></div><pre><code><span class="k">load</span> <span class="s">"dbflib.ring"</span>
+
+<span class="c"># --- Create a new table ---</span>
+oDbf = <span class="k">new</span> <span class="t">DBFFile</span>
+
+aFields = [
+    [<span class="s">"ID"</span>,      <span class="s">"N"</span>,  <span class="n">6</span>, <span class="n">0</span>],
+    [<span class="s">"NAME"</span>,    <span class="s">"C"</span>, <span class="n">40</span>, <span class="n">0</span>],
+    [<span class="s">"SALARY"</span>,  <span class="s">"N"</span>, <span class="n">12</span>, <span class="n">2</span>],
+    [<span class="s">"ACTIVE"</span>,  <span class="s">"L"</span>,  <span class="n">1</span>, <span class="n">0</span>],
+    [<span class="s">"NOTES"</span>,   <span class="s">"M"</span>, <span class="n">10</span>, <span class="n">0</span>]   <span class="c"># memo field — used just like any other</span>
+]
+
+oDbf.<span class="f">create</span>(<span class="s">"employees.dbf"</span>, aFields)
+
+<span class="c"># --- Append a record — memo field uses replace() like everything else ---</span>
+oDbf.<span class="f">append</span>()
+oDbf.<span class="f">replace</span>(<span class="s">"ID"</span>,     <span class="n">1</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"NAME"</span>,   <span class="s">"Ahmed Al-Rashid"</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"SALARY"</span>, <span class="n">85000.50</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"ACTIVE"</span>, <span class="k">true</span>)
+oDbf.<span class="f">replace</span>(<span class="s">"NOTES"</span>,  <span class="s">"Senior developer, joined 2023."</span>)
+
+<span class="c"># --- Close and reopen ---</span>
+oDbf.<span class="f">close</span>()
+
+oDbf = <span class="k">new</span> <span class="t">DBFFile</span>
+oDbf.<span class="f">open</span>(<span class="s">"employees.dbf"</span>)
+
+<span class="c"># --- Read all records — fieldGet() works on memo fields too ---</span>
+oDbf.<span class="f">goTop</span>()
+<span class="k">while</span> ! oDbf.<span class="f">isEof</span>()
+    ? trim(oDbf.<span class="f">fieldGet</span>(<span class="s">"NAME"</span>)) + <span class="s">" — "</span> + oDbf.<span class="f">fieldGet</span>(<span class="s">"SALARY"</span>)
+    ? oDbf.<span class="f">fieldGet</span>(<span class="s">"NOTES"</span>)
+    oDbf.<span class="f">skip</span>(<span class="n">1</span>)
+<span class="k">end</span>
+
+oDbf.<span class="f">close</span>()</code></pre></div>
+<div class="pager"><a href="index.html"><small>Previous</small>Overview</a><a class="next" href="fields.html"><small>Next</small>Field types and constants</a></div>
+<footer class="site">DBFLib - DBF and FPT files for Ring, made with ringdoc.</footer>
+</article>
+<aside class="toc" id="toc"></aside>
+</main>
+</body>
+</html>
